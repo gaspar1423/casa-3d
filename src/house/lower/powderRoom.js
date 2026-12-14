@@ -6,7 +6,7 @@ import { wcEnd, wcStart } from './layout.js';
 export function buildPowderRoom({
   mat,
   reflectiveFinishes,
-  mesh,
+  mirrorFace,
   cylinder,
   steel,
   contact,
@@ -71,16 +71,7 @@ export function buildPowderRoom({
     cylinder(x, 0.978, wcEnd - 0.195, 0.01, 0.01, 0.026, brass);
     box(x, 1.032, wcEnd - 0.08, 0.013, 0.008, 0.085, brass);
     box(-0.9, 1.5, wcEnd - 0.009, 1.5, 0.63, 0.018, steel);
-    const face = mesh(
-      new T.PlaneGeometry(1.5, 0.63),
-      new T.MeshBasicMaterial({ color: 0xd9d8ce }),
-      -0.9,
-      1.5,
-      wcEnd - 0.02,
-    );
-    face.rotation.y = Math.PI;
-    face.castShadow = false;
-    scene.userData.wcMirror = face;
+    mirrorFace(-0.9, 1.5, wcEnd - 0.02, 1.5, 0.63, new T.MeshBasicMaterial({ color: 0xd9d8ce }), Math.PI);
     cylinder(-1.39, 0.833, bowlZ, 0.038, 0.038, 0.136, porcelain);
     cylinder(-1.39, 0.918, bowlZ, 0.012, 0.012, 0.04, brass);
     box(-1.376, 0.94, bowlZ, 0.05, 0.009, 0.01, brass);

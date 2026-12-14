@@ -1,7 +1,7 @@
 import { hallEast, hallFacadeZ, ex, benchX, benchZ, hallTop, P, sideFront, C } from './layout.js';
 
 /** Entrance hall bench and mirror. */
-export function buildEntrance({ windowFill, box, oak, oatmeal, plant, mirror }) {
+export function buildEntrance({ windowFill, box, oak, oatmeal, plant, mirror, mirrorFace }) {
   windowFill(hallEast - 1.5, hallFacadeZ + ex / 2, 2.4, 1.45, Math.PI);
   // Hall bench against the solid facade, beyond the main entrance door swing.
   box(benchX, 0.435, benchZ, 1.32, 0.055, 0.37, oak);
@@ -10,5 +10,5 @@ export function buildEntrance({ windowFill, box, oak, oatmeal, plant, mirror }) 
   box(benchX, 0.15, benchZ, 1.13, 0.032, 0.27, oak);
   plant(benchX - 0.51, 0.463, benchZ, 0.7);
   box(benchX, 1.47, hallTop + 0.026, 0.64, 0.9, 0.052, oak);
-  box(benchX, 1.47, hallTop + 0.056, 0.595, 0.855, 0.012, mirror);
+  mirrorFace(benchX, 1.47, hallTop + 0.056, 0.595, 0.855, mirror);
 }

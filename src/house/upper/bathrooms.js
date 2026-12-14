@@ -37,7 +37,7 @@ const FROM_LEFT = Math.PI / 2,
 
 /** The three bathrooms of Piso 0, with the chosen sanitary ware and Calacatta wet areas. */
 export function buildBathrooms(floor) {
-  const { scene, box, slab, windowFill, contact, glass, gold, oak, lacquer, mirror, opal, plant } = floor;
+  const { scene, box, slab, windowFill, contact, glass, gold, oak, lacquer, mirror, mirrorFace, opal, plant } = floor;
 
   function toilet(wallX, z) {
     createToilet(floor).placeAt(scene, wallX, z, FROM_RIGHT);
@@ -76,7 +76,7 @@ export function buildBathrooms(floor) {
   contact(right1 - 0.23, 0.008, vanity1, 0.6, 1.1);
   toilet(right1, 1.5);
   box(right1 - 0.022, 1.53, vanity1, 0.044, 0.69, 0.8, oak);
-  box(right1 - 0.048, 1.53, vanity1, 0.012, 0.645, 0.755, mirror);
+  mirrorFace(right1 - 0.048, 1.53, vanity1, 0.755, 0.645, mirror, FROM_RIGHT);
   box(right1 - 0.065, 1.95, vanity1, 0.09, 0.045, 0.6, opal);
   plant(right1 - 0.13, COUNTER.top, bath1Start + 0.13, 0.38);
 
@@ -88,7 +88,7 @@ export function buildBathrooms(floor) {
   contact(vanity2, 0.008, bath2End - 0.23, 1.1, 0.6);
   toilet(right2, bath2Start + 0.65);
   box(vanity2, 1.52, bath2End - 0.025, 0.8, 0.72, 0.035, oak);
-  box(vanity2, 1.52, bath2End - 0.046, 0.755, 0.675, 0.012, mirror);
+  mirrorFace(vanity2, 1.52, bath2End - 0.046, 0.755, 0.675, mirror, FROM_FAR);
   box(vanity2, 1.94, bath2End - 0.061, 0.6, 0.042, 0.067, opal);
   plant(vanity2 - 0.4, COUNTER.top, bath2End - 0.13, 0.38);
 
@@ -128,10 +128,8 @@ export function buildBathrooms(floor) {
   const backAngle = Math.atan(bathSlope),
     mirrorDepth = 0.04,
     mirrorWidth = (width - 0.006 - mirrorDepth * Math.sin(backAngle)) / Math.cos(backAngle);
-  for (const [h, w, height, d, material, off] of [
-    [1.54, mirrorWidth, 0.76, mirrorDepth, oak, 0],
-    [1.54, mirrorWidth - 0.04, 0.72, 0.012, mirror, -0.027],
-    [1.99, 0.48, 0.045, 0.065, opal, -0.044],
-  ])
-    box(centre, h, vanityBack(centre) - 0.049 + off, w, height, d, material, -backAngle);
+  const mirrorZ = vanityBack(centre) - 0.049;
+  box(centre, 1.54, mirrorZ, mirrorWidth, 0.76, mirrorDepth, oak, -backAngle);
+  mirrorFace(centre, 1.54, mirrorZ - 0.027, mirrorWidth - 0.04, 0.72, mirror, FROM_FAR - backAngle);
+  box(centre, 1.99, mirrorZ - 0.044, 0.48, 0.045, 0.065, opal, -backAngle);
 }

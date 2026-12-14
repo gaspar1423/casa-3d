@@ -101,7 +101,7 @@ export function createWallBuilder({
         scene.userData.barriers.length = n;
         pivot.rotation.y = -Math.PI / 2;
         scene.userData.laundryLeaf = pivot;
-        barrier(-1.335, -1.37, 0.85, 0.05, 0);
+        barrier(-1.335, -1.37, 0.85, 0.05, 0, true);
       } else if (kind === 'patio') {
         const mid = (start + end) / 2;
         rail(point(start), point(end), 0.014, 0.028, 0.12, dark);

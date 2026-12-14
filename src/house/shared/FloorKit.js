@@ -23,13 +23,28 @@ export class FloorKit {
     Object.assign(this, { scene, solid, glass, edge, slabDepth, slabShadows });
     scene.userData.floors ??= [];
     scene.userData.barriers ??= [];
-    for (const name of ['mesh', 'box', 'cylinder', 'sphere', 'slab', 'measuredSlab', 'barrier'])
+    scene.userData.mirrors ??= [];
+    for (const name of ['mesh', 'box', 'cylinder', 'sphere', 'slab', 'measuredSlab', 'barrier', 'mirrorFace'])
       this[name] = this[name].bind(this);
   }
 
-  /** Obstacle footprint used by the walking controls. */
-  barrier(x, z, w, d, angle) {
-    this.scene.userData.barriers.push({ x, z, w: w / 2, d: d / 2, c: Math.cos(angle), s: Math.sin(angle) });
+  /** Obstacle footprint used by the walking controls; all but glass also hide what is behind. */
+  barrier(x, z, w, d, angle, seeThrough = false) {
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    this.scene.userData.barriers.push({ x, z, w: w / 2, d: d / 2, c, s, seeThrough });
+  }
+
+  /**
+   * Glass of a mirror, facing +z before `rotation`. It shows `material` until the view
+   * replaces it with a real reflection.
+   */
+  mirrorFace(x, y, z, w, h, material, rotation = 0) {
+    const face = this.mesh(new T.PlaneGeometry(w, h), material, x, y, z);
+    face.rotation.y = rotation;
+    face.castShadow = false;
+    this.scene.userData.mirrors.push(face);
+    return face;
   }
 
   mesh(geometry, material, x, y, z) {
@@ -44,7 +59,7 @@ export class FloorKit {
   box(x, y, z, w, h, d, material, rotation = 0) {
     const crossesBody = y - h / 2 < 1.56 && y + h / 2 > 0.32;
     if (crossesBody && (material === this.solid || material === this.glass || h >= 1.85))
-      this.barrier(x, z, w, d, rotation);
+      this.barrier(x, z, w, d, rotation, material === this.glass);
     const object = this.mesh(unitCube, material, x, y, z);
     object.scale.set(w, h, d);
     object.rotation.y = rotation;

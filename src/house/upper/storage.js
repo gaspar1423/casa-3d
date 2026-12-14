@@ -21,7 +21,7 @@ import {
 } from './layout.js';
 
 /** Fitted wardrobes of the bedrooms and the walk-in closet. */
-export function buildStorage({ slab, oak, box, doorWhite, frame, mirror }) {
+export function buildStorage({ slab, oak, box, doorWhite, frame, mirror, mirrorFace }) {
   // Built-in across the entire angled recess facing the foot of the suite bed.
   // Intersect the finished inside faces of both rear wall runs at their joint.
   const wardrobeLeft = bathRight + t,
@@ -102,5 +102,5 @@ export function buildStorage({ slab, oak, box, doorWhite, frame, mirror }) {
     box(x + (i % 2 ? -1 : 1) * (backLeaf / 2 - 0.045), 1.05, rearFront - 0.012, 0.015, 0.21, 0.024, frame);
   }
   box(C - 0.019, 1.12, 9.02, 0.038, 1.7, 0.49, oak);
-  box(C - 0.042, 1.12, 9.02, 0.01, 1.65, 0.44, mirror);
+  mirrorFace(C - 0.042, 1.12, 9.02, 0.44, 1.65, mirror, -Math.PI / 2);
 }

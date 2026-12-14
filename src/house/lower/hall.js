@@ -3,7 +3,7 @@ import { H } from '../constants.js';
 import { wardrobeZ, hallEnd, recessZ, leftRear, stairLeft, stairRear, stairRight } from './layout.js';
 
 /** Hall storage, stoneware planting and mirror. */
-export function buildHall({ frontRun, mat, pottery, cylinder, contact, scene, box, mesh }) {
+export function buildHall({ frontRun, mat, pottery, cylinder, contact, scene, box, mirrorFace }) {
   frontRun(-0.9, wardrobeZ + 0.429, 1.5, 0.858, H, 3);
   frontRun(-0.9, (hallEnd + recessZ) / 2, 1.5, recessZ - hallEnd - 0.09, H, 2, -1);
   // Two matte stoneware pots. Batch the branches and leaves for mobile.
@@ -96,15 +96,6 @@ export function buildHall({ frontRun, mat, pottery, cylinder, contact, scene, bo
     mx = (stairLeft + stairRight) / 2,
     mz = stairRear + 0.09 + (mx + 4.4) * slopeHall - 0.15;
   box(mx, 1.31, mz, mirrorWidth, 2.42, 0.034, mat(0x946d42, { metalness: 0.46 }), mirrorAngle);
-  const mirrorFace = mesh(
-    new T.PlaneGeometry(mirrorWidth - 0.04, 2.38),
-    new T.MeshBasicMaterial({ color: 0xc9d2ce }),
-    mx,
-    1.31,
-    mz,
-  );
-  mirrorFace.rotation.y = mirrorAngle;
-  mirrorFace.translateZ(0.019);
-  mirrorFace.castShadow = false;
-  scene.userData.hallMirror = mirrorFace;
+  const glass = new T.MeshBasicMaterial({ color: 0xc9d2ce });
+  mirrorFace(mx, 1.31, mz, mirrorWidth - 0.04, 2.38, glass, mirrorAngle).translateZ(0.019);
 }
