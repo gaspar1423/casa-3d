@@ -26,6 +26,8 @@ import {
   ex,
   m,
   bath2End,
+  bath1End,
+  niche,
   tubEnd,
   vanityLeft,
   rearOffset,
@@ -68,6 +70,7 @@ export function buildStructure({
   oak,
   doorWhite,
   bay,
+  recess,
 }) {
   const tag = (name, area, x, z) => label(name, area, x, z);
   measuredSlab(
@@ -174,7 +177,19 @@ export function buildStructure({
   wall(4 + ex / 2, -0.1, 4 + ex / 2, 11.1, [win(0.7, 2.1, 2.1, 0), win(4.45, 2.1, 2.1, 0), win(8.2, 2.1, 2.1, 0)], ex);
   wall(-0.075, -0.11, 4.22, -0.11, [], ex);
   wall(L - 0.075, 1.95 - 5.23 / 2.75 - ex / 2, -0.075, 1.95 - 5.23 / 2.75 - ex / 2, [win(0.15, 0.6, 0.9, 1.2)], ex);
-  wall(L - 0.075, 0, L - 0.075, 7.35, [door(2.24, 0.9, -1), door(4.15, 0.9, -1)], t);
+  wall(
+    L - 0.075,
+    0,
+    L - 0.075,
+    7.35,
+    [
+      recess(bath1End - niche.fromMixer, niche),
+      door(2.24, 0.9, -1),
+      door(4.15, 0.9, -1),
+      recess(bath2End - niche.fromMixer, niche),
+    ],
+    t,
+  );
   wall(-m, 0, -m, 2.025);
   wall(L, 2.025, 0, 2.025, [door(0.85, 0.9, -1)]);
   wall(L, 3.375, -m, 3.375);

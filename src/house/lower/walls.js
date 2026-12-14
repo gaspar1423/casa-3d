@@ -110,6 +110,10 @@ export function createWallBuilder({
       } else if (kind === 'pocket') {
         rail(point(start), point(end), H - 0.026, 0.052, 0.085, dark);
         rail(point(start), point(start + 0.07), H / 2, H, 0.04, ivory);
+      } else if (kind === 'foldback') {
+        // Hinged at the far jamb and opened flat against the wall beside it.
+        const clear = swing * (th / 2 + 0.05);
+        leaf(point(end + 0.01, clear), point(end + width - 0.015, clear), height, false);
       } else {
         const double = kind === 'double',
           d = (double ? width / 2 : width) - 0.025;

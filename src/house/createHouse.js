@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { FinishRegistry } from '../materials/FinishRegistry.js';
-import { createConcrete, createOakVinyl, createUpholstery } from '../materials/surfaces.js';
+import { createCalacatta, createConcrete, createOakVinyl, createUpholstery } from '../materials/surfaces.js';
 import { LampCircuit } from '../scene/LampCircuit.js';
 import { batchBoxes } from '../scene/batchBoxes.js';
 import { rise } from './constants.js';
@@ -32,6 +32,8 @@ export function createHouse({ officeModel, loadTexture }) {
     overheadMaterials: createOverheadMaterials(),
     floorOak: createOakVinyl(loadTexture),
     upholstery: createUpholstery(loadTexture),
+    concrete: createConcrete(loadTexture),
+    calacatta: createCalacatta(loadTexture),
     addLabel: (group, name, area, x, z, estimate = false) => labels.push({ group, name, area, x, z, estimate }),
   };
 
@@ -39,7 +41,7 @@ export function createHouse({ officeModel, loadTexture }) {
     top = buildUpper(upper, services);
   if (Math.abs(top.width - bottom.width) > 1e-8) throw Error('Stairwell width mismatch');
   upper.position.set(bottom.x - top.x, rise, bottom.z - top.z);
-  const exteriorStair = buildExterior({ root, upper, lower, top, bottom, concrete: createConcrete(loadTexture) });
+  const exteriorStair = buildExterior({ root, upper, lower, top, bottom, concrete: services.concrete });
   buildRoof({ root, upper });
 
   // Instanced boxes have no usable bounds in three r128, so measure before batching.

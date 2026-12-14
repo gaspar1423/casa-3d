@@ -112,6 +112,7 @@ export function buildStructure({
   V(0.725, -2.65, -0.075);
   V(5.21, -2.76, -0.075, [[0.99, 0.9, 'outer', 1]], ext);
   V(-1.76, entryZ, -2.76, [[0.62, 0.85, 'laundryGlass', 1]], ext);
+  // The office has the only sliding door; every other room door is hinged.
   F(-0.075, -0.075, 5.36, [[4.22, 0.95, 'pocket']]);
   V(
     5.36,
@@ -128,7 +129,7 @@ export function buildStructure({
   V(-1.725, entryZ, wcStart - 0.075, [[0.25, 0.85, 'hinged', -1]]);
   F(wcStart - 0.075, -1.725, -0.075);
   V(-0.075, -0.075, hallZ);
-  V(-1.725, wcStart - 0.075, hallZ, [[0.31, 0.8, 'pocket']]);
+  V(-1.725, wcStart - 0.075, hallZ, [[0.31, 0.8, 'foldback']]);
   F(wcEnd + 0.06, -1.725, -0.075, [], 0.12);
   V(-1.725, hallZ, hallEnd, [[0.035, 2.03, 'double', -1]]);
   // A shallow cabinet opposite the new wardrobe frames the living-room approach.

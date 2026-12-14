@@ -56,6 +56,10 @@ export const tubWidth = 0.8,
   vanitySpan = 1.45;
 export const vanityLeft = L + tubWidth,
   bathRight = vanityLeft + vanitySpan;
+// Recessed shelf in the long wall of both showers, measured from the wall with the mixer.
+export const niche = { size: 0.3, sill: 1.15, depth: 0.1, fromMixer: 0.75 };
+export const bath1Start = 1.95 - 5.23 / 2.75,
+  bath1End = 1.95;
 export const tubEnd = suiteBathZ + tubLength,
   bathSlope = rearRise / 6.05;
 export const meanBayDepth = (4.38 - tubWidth * tubLength) / vanitySpan;

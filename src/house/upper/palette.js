@@ -2,14 +2,20 @@ import { cosyGreyTexture, surfaceTexture } from '../../materials/textures.js';
 import { standardFactory } from '../../materials/standard.js';
 
 /** Materials of Piso 0. */
-export function createPalette({ finishes, lamps, floorOak, fabric }) {
+export function createPalette({ finishes, lamps, floorOak, fabric, calacatta, concrete }) {
   const mat = standardFactory(0.85);
   const palette = {
     mat,
     wood: floorOak,
+    calacatta,
     plaster: mat(0xf6f4ee),
     oak: mat(0xb38a63),
     frame: mat(0x44524f),
+    ceramic: mat(0xfffcf6, { roughness: 0.2 }),
+    lacquer: mat(0xfaf9f5, { roughness: 0.42 }),
+    reveal: mat(0xb7a990),
+    slate: mat(0xf4f3ef, { roughness: 0.75, bumpMap: concrete.bumpMap, bumpScale: 0.004 }),
+    steel: mat(0xc5c8c6, { metalness: 0.78, roughness: 0.31 }),
     white: mat(0xfcf8ed),
     stone: mat(0x9b9a90),
     glass: mat(0xadd9df, { transparent: true, opacity: 0.24, depthWrite: false }),
@@ -30,7 +36,17 @@ export function createPalette({ finishes, lamps, floorOak, fabric }) {
   finishes.finish('plaster', palette.plaster);
   finishes.finish('cloth', fabric);
   finishes.finish('lacquer', palette.doorWhite);
-  finishes.reflective.push(palette.wood, palette.brass, palette.mirror, palette.gold, palette.glass);
+  finishes.reflective.push(
+    palette.calacatta,
+    palette.ceramic,
+    palette.lacquer,
+    palette.steel,
+    palette.wood,
+    palette.brass,
+    palette.mirror,
+    palette.gold,
+    palette.glass,
+  );
   lamps.glows.push(palette.opal);
   return palette;
 }

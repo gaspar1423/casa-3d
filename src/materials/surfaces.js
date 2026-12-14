@@ -3,6 +3,7 @@ import * as T from 'three';
 const PLANK_TILE = [3.66, 1.8];
 const FABRIC_TILE = 0.16;
 const CONCRETE_TILE = 2;
+const CALACATTA_TILE = 2.4;
 
 function tiled(texture, width, height, color = false) {
   texture.wrapS = texture.wrapT = T.RepeatWrapping;
@@ -35,6 +36,16 @@ export function createConcrete(loadTexture) {
     bumpScale: 0.002,
     roughness: 0.92,
   });
+}
+
+/** Polished Calacatta Gold wall tiles, 800 x 800 mm. Surface UVs are in metres. */
+export function createCalacatta(loadTexture) {
+  const material = new T.MeshStandardMaterial({
+    map: tiled(loadTexture('assets/textures/calacatta-gold.jpg'), CALACATTA_TILE, CALACATTA_TILE, true),
+    roughness: 0.2,
+  });
+  material.userData.reflectivity = 0.85;
+  return material;
 }
 
 /** Factory for upholstery in different tints that shares one woven texture. */

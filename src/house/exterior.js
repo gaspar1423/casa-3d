@@ -1,18 +1,7 @@
 import * as T from 'three';
 import { H, rise } from './constants.js';
+import { metricBox } from './shared/metricBox.js';
 import { batchBoxes } from '../scene/batchBoxes.js';
-
-/** Box whose UVs are in metres, so textures keep their real size on every face. */
-function metricBox(w, h, d) {
-  const geometry = new T.BoxGeometry(w, h, d),
-    { uv, normal } = geometry.attributes;
-  for (let i = 0; i < uv.count; i++) {
-    const across = Math.abs(normal.getX(i)) > 0.5 ? d : w,
-      up = Math.abs(normal.getY(i)) > 0.5 ? d : h;
-    uv.setXY(i, uv.getX(i) * across, uv.getY(i) * up);
-  }
-  return geometry;
-}
 
 /**
  * Concrete entrance landing and flight down to the laundry.

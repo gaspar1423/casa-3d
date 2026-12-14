@@ -97,7 +97,52 @@ def concrete():
     save("concrete-relief", np.dstack([0.6 + 0.05 * sand - 0.45 * holes] * 3)[::2, ::2], 78)
 
 
+
+def calacatta():
+    """2.4 x 2.4 m of polished Calacatta Gold: nine different 80 x 80 cm tiles."""
+    n, per = 1536, 3
+    size = n // per
+    white = np.array([243, 241, 237]) / 255
+    gold, grey = np.array([163, 131, 94]) / 255, np.array([150, 144, 136]) / 255
+    sheet = np.zeros((n, n, 3))
+    y, x = np.mgrid[0:size, 0:size] / size
+    for row in range(per):
+        for col in range(per):
+            # Cut each tile from its own larger field, as no two neighbours match.
+            def field(blur):
+                return noise(2 * size, 2 * size, blur, blur)[:size, :size]
+
+            broad, middle, fine = field(95), field(26), field(5)
+            tile = np.repeat((white * 1.0)[None, None], size, 0).repeat(size, 1)
+            cloud = np.clip(0.5 * field(120) + 0.5 * field(45) - 0.35, 0, 2)
+            tile -= 0.05 * cloud[:, :, None] * np.array([0.9, 1.0, 1.1])
+
+            def vein(angle, offset, width, strength, colour):
+                nonlocal tile
+                a = np.radians(angle)
+                line = (x - 0.5) * np.sin(a) - (y - 0.5) * np.cos(a) - offset
+                line = line + 0.085 * broad + 0.028 * middle + 0.0045 * fine
+                presence = np.clip(0.62 + 0.5 * field(60), 0, 1)
+                thick = width * (0.45 + 0.9 * np.clip(0.5 + 0.6 * field(34), 0, 1.6))
+                core = np.exp(-((line / thick) ** 2))
+                halo = np.exp(-((line / (thick * 6)) ** 2)) * np.clip(0.4 + 0.5 * field(12), 0, 1)
+                amount = np.clip((core * (0.75 + 0.25 * field(3)) + 0.3 * halo) * presence * strength, 0, 1)
+                tile = tile * (1 - amount[:, :, None]) + colour * amount[:, :, None]
+
+            lean = rng.uniform(48, 72)
+            main = rng.uniform(-0.28, 0.28)
+            vein(lean, main, 0.0065, 0.85, gold)
+            vein(lean + rng.uniform(-9, 9), main + rng.uniform(0.02, 0.05), 0.003, 0.5, grey)
+            vein(lean + rng.uniform(18, 38), rng.uniform(-0.4, 0.4), 0.0022, 0.5, gold)
+            vein(lean - rng.uniform(25, 60), rng.uniform(-0.4, 0.4), 0.0016, 0.35, grey)
+            joint = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) * size < 1
+            tile[joint] = np.array([205, 201, 193]) / 255
+            sheet[row * size : (row + 1) * size, col * size : (col + 1) * size] = tile
+    save("calacatta-gold", sheet, 86)
+
+
 # One after another: they share the random sequence.
 oak_vinyl()
 sofa_fabric()
 concrete()
+calacatta()

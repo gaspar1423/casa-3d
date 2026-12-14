@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { createToilet } from '../shared/toilet.js';
 import { wcEnd, wcStart } from './layout.js';
 
 /** Powder room of Piso -1. */
@@ -30,60 +31,7 @@ export function buildPowderRoom({
       reveal = mat(0xb7a990);
     const brass = mat(0xd7a451, { metalness: 0.63, roughness: 0.23 });
     reflectiveFinishes.push(brass, white);
-    // Close-coupled floor-standing WC from sanita.HEIC. Dimensions estimated in metres.
-    function ceramicPart(shape, top, height, bevel, finish) {
-      const piece = mesh(
-        new T.ExtrudeGeometry(shape, {
-          depth: height - 2 * bevel,
-          bevelEnabled: true,
-          bevelSegments: 5,
-          bevelSize: bevel,
-          bevelThickness: bevel,
-        }),
-        finish,
-        x,
-        top - bevel,
-        back,
-      );
-      piece.rotation.x = Math.PI / 2;
-      return piece;
-    }
-    function dShape(r, start, nose) {
-      const section = new T.Shape();
-      section.moveTo(-r, start);
-      section.lineTo(r, start);
-      section.lineTo(r, nose - r);
-      section.absarc(0, nose - r, r, 0, Math.PI, false);
-      section.closePath();
-      return section;
-    }
-    const skirt = ceramicPart(dShape(0.169, 0.022, 0.598), 0.41, 0.41, 0.022, white);
-    const verts = skirt.geometry.attributes.position;
-    for (let i = 0; i < verts.count; i++) {
-      const t = Math.max(0, verts.getZ(i) / 0.388);
-      verts.setX(i, verts.getX(i) * (1 - 0.105 * t * t));
-      verts.setY(i, verts.getY(i) * (1 - 0.19 * t * t));
-    }
-    skirt.geometry.computeVertexNormals();
-    ceramicPart(dShape(0.17, 0.17, 0.6), 0.419, 0.009, 0.002, reveal);
-    ceramicPart(dShape(0.18, 0.161, 0.616), 0.444, 0.025, 0.004, white);
-    function cistern(top, height, r, finish) {
-      const shape = new T.Shape(),
-        a = 0.18 - r,
-        b = 0.009 + r,
-        c = 0.149 - r;
-      shape.moveTo(-a, b);
-      shape.lineTo(a, b);
-      shape.lineTo(a, c);
-      shape.lineTo(-a, c);
-      shape.closePath();
-      ceramicPart(shape, top, height, r, finish);
-    }
-    cistern(0.794, 0.387, 0.012, white);
-    cistern(0.797, 0.003, 0.001, reveal);
-    cistern(0.827, 0.03, 0.008, white);
-    cylinder(x, 0.831, back + 0.079, 0.029, 0.03, 0.008, steel);
-    cylinder(x, 0.836, back + 0.079, 0.023, 0.023, 0.003, steel);
+    createToilet({ ceramic: white, reveal, steel }).placeAt(scene, x, back);
     contact(x, 0.008, back + 0.29, 0.57, 0.79);
     // Floating two-drawer unit and a real recessed bowl above the oak top.
     box(x, 0.502, wcEnd - 0.175, w, 0.465, 0.35, ivory);

@@ -6,6 +6,7 @@ export function createWallBuilder({ doorWhite, box, plaster, frame, glass }) {
   // All openings are omissions in the masonry. Frames, leaves, and panes occupy only the apertures.
   const door = (a, w = 0.9, sign = 1, height = H, finish = doorWhite) => ({ a, w, kind: 'door', sign, height, finish }),
     win = (a, w, height, sill) => ({ a, w, height, sill, kind: 'window' }),
+    recess = (a, { size, sill, depth }) => ({ a, w: size, height: size, sill, depth, kind: 'recess' }),
     bay = (a, w) => ({ a, w, kind: 'garage' });
   function wall(x, z, X, Z, holes = [], th = t) {
     const dx = X - x,
@@ -34,11 +35,13 @@ export function createWallBuilder({ doorWhite, box, plaster, frame, glass }) {
         b = a + o.w;
       if (a < at - 0.0001 || b > len + 0.0001) throw Error('Opening exceeds wall');
       const window = o.kind === 'window',
-        low = window ? o.sill : 0,
-        high = window ? low + o.height : o.kind === 'garage' ? 2.28 : o.height;
+        low = o.sill ?? 0,
+        high = o.kind === 'garage' ? 2.28 : low + o.height;
       part(at, a, 0, H, plaster);
       part(a, b, 0, low, plaster);
       part(a, b, high, H, plaster);
+      // A recess leaves the far side of the wall standing.
+      if (o.kind === 'recess') part(a, b, low, high, plaster, th - o.depth, o.depth / 2);
       if (window) {
         part(a, b, low, low + 0.045, frame, 0.1);
         part(a, b, high - 0.045, high, frame, 0.1);
@@ -60,5 +63,5 @@ export function createWallBuilder({ doorWhite, box, plaster, frame, glass }) {
     }
     part(at, len, 0, H, plaster);
   }
-  return { wall, door, win, bay };
+  return { wall, door, win, bay, recess };
 }
