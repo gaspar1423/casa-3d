@@ -1,0 +1,22 @@
+/** Guided tour stops: level, name, x, z and viewing direction. */
+export const tourStops = (entry) => [
+  ['upper', 'Front door · Entrance hall', ...entry, 1.05, 0.03],
+  ['upper', 'Garage', -15.55, 5.3, 1, 0.026],
+  ['lower', 'Stairs', -3.6, 6.8, 0, -1.0],
+  ['lower', 'Circulation', -2.42, 2.7, 0, 1],
+  ['lower', 'Interior hall', -0.79, 4.78, 1, 0.16],
+  ['lower', 'Living and dining room', 3.86, 9.36, -0.27, -1],
+  ['lower', 'Kitchen', 4.54, 3.04, -0.74, -1],
+  ['lower', 'Office', 4.52, -0.64, -1, -0.38],
+  ['lower', 'Laundry', -0.54, -0.22, 0.02, -1],
+  ['lower', 'WC', -1.65, 1.9, 1, 0.55],
+  ['lower', 'Storage room', 4.89, 11.12, -1, -0.09],
+  ['upper', 'Bedroom passage', -3.64, 3.53, 0.1, 1],
+  ['upper', 'Bedroom 1', 0.53, 2.91, 1, -0.48],
+  ['upper', 'Bathroom 1', -1.0, 1.53, -1, -0.44],
+  ['upper', 'Bedroom 2', 0.45, 4.77, 1, 0.52],
+  ['upper', 'Bathroom 2', -1.55, 5.87, 0.43, 1],
+  ['upper', 'Suite bathroom', -1.55, 9.78, -0.39, 1],
+  ['upper', 'Walk-in closet', -3.51, 8.26, -0.7, 0.8],
+  ['upper', 'Primary bedroom', 0.5, 9.77, 1, -0.47],
+];

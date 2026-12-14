@@ -1,0 +1,6 @@
+# Private source material: plans, quotes and photos with location data
+house_plans/
+decided_furniture_items/
+
+.DS_Store
+node_modules/
