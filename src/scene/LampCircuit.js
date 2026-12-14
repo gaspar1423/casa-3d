@@ -3,6 +3,7 @@ export class LampCircuit {
   lights = [];
   glows = [];
   daylightOnly = [];
+  eveningOnly = [];
   #listeners = [];
 
   onChange(listener) {
@@ -10,9 +11,14 @@ export class LampCircuit {
   }
 
   setEvening(evening) {
-    for (const light of this.lights) light.intensity = evening ? 2.65 : 0;
+    for (const light of this.lights) {
+      light.intensity = evening ? (light.userData.level ?? 2.65) : 0;
+      // Unlit lamps would still cost shading time on every pixel.
+      light.visible = evening;
+    }
     for (const glow of this.glows) glow.emissiveIntensity = evening ? 1.35 : 0.12;
     for (const object of this.daylightOnly) object.visible = !evening;
+    for (const object of this.eveningOnly) object.visible = evening;
     for (const listener of this.#listeners) listener(evening);
   }
 }

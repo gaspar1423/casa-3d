@@ -55,7 +55,6 @@ export function buildStructure({
   label,
   measuredSlab,
   wood,
-  tile,
   slab,
   grey,
   concrete,
@@ -85,7 +84,7 @@ export function buildStructure({
     wood,
     19.08,
   );
-  measuredSlab(rect(L, 1.95 - 5.23 / 2.75, 2.75, 5.23 / 2.75), tile, 5.23);
+  measuredSlab(rect(L, 1.95 - 5.23 / 2.75, 2.75, 5.23 / 2.75), wood, 5.23);
   measuredSlab(
     [
       [L, 3.45],
@@ -100,7 +99,7 @@ export function buildStructure({
     wood,
     19.58,
   );
-  measuredSlab(rect(L, bath2Start, 2.15, 1.8), tile, 3.87);
+  measuredSlab(rect(L, bath2Start, 2.15, 1.8), wood, 3.87);
   const bedArea = measuredSlab(
     [
       [0, suiteZ],
@@ -125,7 +124,7 @@ export function buildStructure({
   );
   const entryArea = measuredSlab(rect(C, suiteZ, 3.05, 3.65 / 3.05), wood, 3.65);
   if (Math.abs(bedArea + entryArea + closetArea - 26.9) > 1e-6) throw Error('Suite area mismatch');
-  measuredSlab(bathOutline, tile, 4.38);
+  measuredSlab(bathOutline, wood, 4.38);
   // Shallow recess on the bedroom side of the partition, as drawn on the plan.
   slab(
     [
@@ -145,7 +144,7 @@ export function buildStructure({
       [hallStep, hallReturnInner],
       [hallLeft, hallReturnInner],
     ],
-    tile,
+    wood,
     10.58,
   );
   measuredSlab(rect(P, 0, 1.2, 7.35), wood, 8.82);
@@ -205,7 +204,7 @@ export function buildStructure({
   wall(2.91, bedStepEnd, 2.91, 11.11, [], ex);
   wall(2.8, 11.11, 4.22, 11.11, [], ex);
   wall(hallWest, hallFacadeZ, hallEast, hallFacadeZ, [win(hallEast - hallWest - 2.7, 2.4, 0.9, 1.2)], ex);
-  if (hallTop < 0) slab(rect(P, hallTop, 1.2, -hallTop), tile);
+  if (hallTop < 0) slab(rect(P, hallTop, 1.2, -hallTop), wood);
   wall(hallLeft - 0.125, hallTop, hallLeft - 0.125, garageNear - 0.075, [door(0.16, 1.05, -1, 2.12, oak)], 0.25);
   wall(garageLeft - 0.11, garageNear - 0.075, hallReturn + 0.125, garageNear - 0.075);
   wall(hallReturn + 0.125, garageNear - 0.075, hallReturn + 0.125, returnZ - 0.075, [], 0.25);

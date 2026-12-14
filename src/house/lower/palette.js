@@ -28,11 +28,10 @@ export function createPalette({ finishes, floorOak, floorLight }) {
     skirting: mat(0xe4ddcf),
   };
   floorLight.applyTo(palette.planks);
-  finishes.finish('planks', palette.planks);
   finishes.finish('joinery', palette.oak);
   finishes.finish('plaster', palette.wallMat);
   finishes.finish('lacquer', palette.ivory);
   finishes.finish('stone', palette.granite);
-  finishes.reflective.push(palette.ivory, palette.granite, palette.steel, palette.gold, palette.glass);
+  finishes.reflective.push(palette.planks, palette.ivory, palette.granite, palette.steel, palette.gold, palette.glass);
   return palette;
 }

@@ -1,48 +1,5 @@
 import * as T from 'three';
 
-/** Warm vinyl planks; the pattern spans two metres of floor. */
-export function oakFloor() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  let seed = 7153;
-  const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  for (let row = 0; row < 8; row++) {
-    const y = row * 64,
-      seam = Math.floor(rand() * 512);
-    for (const [a, b] of [
-      [0, seam],
-      [seam, 512],
-    ]) {
-      const n = Math.floor(rand() * 10);
-      g.fillStyle = 'rgb(' + [211 + n, 185 + n, 151 + n].join(',') + ')';
-      g.fillRect(a, y, b - a, 64);
-      for (let i = 0; i < 82; i++) {
-        const h = y + 2 + rand() * 58,
-          phase = rand() * 6,
-          amp = 0.25 + rand() * 1.45;
-        g.strokeStyle = i % 3 ? 'rgba(110,73,40,.085)' : 'rgba(255,245,222,.24)';
-        g.lineWidth = 0.4 + rand();
-        g.beginPath();
-        for (let x = a; x <= b; x += 4) {
-          const v = h + amp * Math.sin((x - a) / 46 + phase);
-          if (x === a) g.moveTo(x, v);
-          else g.lineTo(x, v);
-        }
-        g.stroke();
-      }
-    }
-    g.fillStyle = 'rgba(112,82,51,.33)';
-    g.fillRect(0, y, 512, 1.4);
-    g.fillRect(seam, y, 1.2, 64);
-  }
-  const map = new T.CanvasTexture(c);
-  map.encoding = T.sRGBEncoding;
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.repeat.set(0.5, 0.5);
-  map.anisotropy = 4;
-  return map;
-}
 /** Two-colour weave that filters down to warm linen at a distance. */
 export function linenTexture() {
   const canvas = document.createElement('canvas');

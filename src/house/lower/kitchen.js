@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { H } from '../constants.js';
 
-/** Kitchen cabinets, appliances, island and stools. */
+/** Kitchen cabinets, appliances and island. */
 export function buildKitchen({
   frontRun,
   box,
@@ -14,9 +14,6 @@ export function buildKitchen({
   mat,
   reflectiveFinishes,
   mesh,
-  stools,
-  oak,
-  scene,
 }) {
   // Kitchen: separate tall cupboard, L-shaped return, sink run and hob island.
   frontRun(2.2, 0.3, 3.03, 0.6, 0.88, 5);
@@ -78,17 +75,4 @@ export function buildKitchen({
   box(hobX, cabinetBase + cabinetHeight / 2, hobZ, 0.25, cabinetHeight, 0.23, steel);
   box(hobX, cabinetBase - 0.022, hobZ, 0.62, 0.044, 0.54, steel);
   box(hobX, cabinetBase - 0.047, hobZ, 0.46, 0.006, 0.3, dark);
-  for (const x of [1.98, 2.78, 3.58]) {
-    const stool = new T.Group();
-    stool.name = 'Island stool ' + (stools.length + 1);
-    stool.add(
-      cylinder(0, 0.025, 0, 0.18, 0.19, 0.05, dark),
-      cylinder(0, 0.365, 0, 0.037, 0.045, 0.64, dark),
-      cylinder(0, 0.245, 0, 0.12, 0.12, 0.021, steel),
-      cylinder(0, 0.723, 0, 0.205, 0.205, 0.055, oak),
-    );
-    stool.position.set(x, 0, 3.32);
-    scene.add(stool);
-    stools.push(stool);
-  }
 }

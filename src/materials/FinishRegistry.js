@@ -1,7 +1,7 @@
 import * as T from 'three';
 /** Procedural colour and relief maps for one kind of finish. */
 function createDetailMaps(kind) {
-  const wood = kind === 'planks' || kind === 'joinery',
+  const wood = kind === 'joinery',
     size = wood ? 512 : 128;
   const pixels = new Uint8Array(size * size * 4),
     relief = new Uint8Array(size * size * 4);
@@ -23,17 +23,9 @@ function createDetailMaps(kind) {
           phase = tau * (u + row * 0.137);
         const grain = Math.sin(tau * (local * 6 + 0.43 * Math.sin(phase) + 0.17 * Math.sin(2 * phase + row)));
         const pores = Math.pow(0.5 + 0.5 * grain, 7);
-        const seam = kind === 'planks' && (y % 64 === 0 || x === (row * 193 + 69) % size);
         tone = 245 - 20 * pores + noise * 5;
         height = 145 - 48 * pores + noise * 14;
         rough = 210 + 22 * pores;
-        if (kind === 'planks') {
-          const base = 10 * Math.sin(row * 7.1) - (seam ? 27 : 0);
-          pixels[i] = tone - 19 + base;
-          pixels[i + 1] = tone - 42 + base;
-          pixels[i + 2] = tone - 71 + base;
-          if (seam) height = 55;
-        }
       } else if (kind === 'cloth') {
         const warp = Math.cos((tau * x) / 8),
           weft = Math.cos((tau * y) / 8);
@@ -45,7 +37,7 @@ function createDetailMaps(kind) {
         height = 128 + noise * (kind === 'lacquer' ? 14 : 62);
         rough = (kind === 'stone' ? 185 : 215) + noise * (kind === 'lacquer' ? 12 : 45);
       }
-      if (kind !== 'planks') pixels[i] = pixels[i + 1] = pixels[i + 2] = tone;
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = tone;
       pixels[i + 3] = 255;
       relief[i] = height;
       relief[i + 1] = rough;
@@ -60,8 +52,7 @@ function createDetailMaps(kind) {
     t.generateMipmaps = true;
     t.anisotropy = 4;
     if (color) t.encoding = T.sRGBEncoding;
-    if (kind === 'planks') t.repeat.set(0.5, 0.5);
-    else if (kind === 'cloth') t.repeat.set(3, 3);
+    if (kind === 'cloth') t.repeat.set(3, 3);
     t.needsUpdate = true;
     return t;
   }
@@ -69,7 +60,6 @@ function createDetailMaps(kind) {
 }
 /** Roughness and bump depth of each finish in realistic mode. */
 const FINISHES = {
-  planks: [0.73, 0.0024],
   joinery: [0.69, 0.0014],
   cloth: [0.99, 0.0014],
   plaster: [0.96, 0.0008],
@@ -77,11 +67,22 @@ const FINISHES = {
   stone: [0.34, 0.00055],
 };
 
+/**
+ * Strength of the room's surroundings on a material. Glossy finishes show them as
+ * reflections, less so with `userData.reflectivity`; everything else takes soft,
+ * directional daylight from them, which gives furniture its shape.
+ */
+function surroundings(material, glossy, evening) {
+  if (!glossy) return evening ? 0.1 : 0.62;
+  return (evening ? 0.16 : 0.66) * (material.userData.reflectivity ?? 1);
+}
+
 /** Knows which materials share a finish and which ones reflect the room. */
 export class FinishRegistry {
   #groups = new Map();
   #originals = new Map();
   #maps = new Map();
+  #lit = new Map();
   reflective = [];
   constructor() {
     this.finish = this.finish.bind(this);
@@ -115,13 +116,17 @@ export class FinishRegistry {
       m.needsUpdate = true;
     }
   }
-  setEnvironment(texture) {
-    for (const material of this.reflective) {
-      material.envMap = texture;
-      material.envMapIntensity = 0.66;
-    }
+  /** Lights every material under `root` with the given surroundings. */
+  setEnvironment(texture, root) {
+    const glossy = new Set(this.reflective);
+    root.traverse((object) => {
+      for (const material of [object.material].flat())
+        if (material?.isMeshStandardMaterial) this.#lit.set(material, glossy.has(material));
+    });
+    for (const material of this.#lit.keys()) material.envMap = texture;
+    this.setEvening(false);
   }
   setEvening(evening) {
-    for (const material of this.reflective) material.envMapIntensity = evening ? 0.16 : 0.66;
+    for (const [material, glossy] of this.#lit) material.envMapIntensity = surroundings(material, glossy, evening);
   }
 }

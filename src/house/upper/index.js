@@ -1,5 +1,7 @@
 import { FloorKit } from '../shared/FloorKit.js';
 import { createFurnishings } from '../shared/Furnishings.js';
+import { Overhead } from '../shared/Overhead.js';
+import { buildCeiling } from './ceiling.js';
 import { buildBathrooms } from './bathrooms.js';
 import { buildBedrooms } from './bedrooms.js';
 import { checkAisles } from './checks.js';
@@ -16,7 +18,7 @@ const ROOMS = [buildStructure, buildStorage, buildBedrooms, buildBathrooms, buil
 
 /** Builds Piso 0 into `scene` and returns the points other parts connect to. */
 export function buildUpper(scene, services) {
-  const { finishes, lamps, furnishingMaterials, addLabel } = services;
+  const { finishes, lamps, furnishingMaterials, overheadMaterials, addLabel } = services;
   const palette = createPalette({ ...services, fabric: furnishingMaterials.fabric });
   const kit = new FloorKit(scene, {
     solid: palette.plaster,
@@ -36,8 +38,11 @@ export function buildUpper(scene, services) {
   };
   Object.assign(floor, createWallBuilder(floor), createDecor(floor));
   for (const build of ROOMS) build(floor);
+  const overhead = new Overhead(scene, overheadMaterials, lamps);
+  buildCeiling(overhead);
   checkAisles();
   return {
+    overhead,
     x: (P + S) / 2,
     z: stairStart,
     width: P - S,

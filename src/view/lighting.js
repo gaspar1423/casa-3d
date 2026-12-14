@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { pool } from '../house/constants.js';
 
-const DAY = { background: 0xeae8e1, sky: 0xfff8ec, skyLevel: 0.86, sun: 1.03, exposure: 1.05 };
+const DAY = { background: 0xeae8e1, sky: 0xfff8ec, skyLevel: 0.5, sun: 1.03, exposure: 1.05 };
 const EVENING = { background: 0x444953, sky: 0xb9c9e3, skyLevel: 0.29, sun: 0.09, exposure: 1.12 };
 
 /** Sky, sun and ground around the house. */
@@ -55,7 +55,7 @@ export function createSurroundings(root) {
   };
 }
 
-/** Bakes window, ceiling and floor reflections once for the glossy finishes. */
+/** Bakes window, ceiling and floor light once, for reflections and soft daylight. */
 export function createRoomReflections(renderer) {
   if (!renderer.capabilities.isWebGL2 && !renderer.extensions.has('EXT_shader_texture_lod')) return null;
   const studio = new T.Scene();
@@ -70,7 +70,7 @@ export function createRoomReflections(renderer) {
   }
   for (const z of [-3.1, 0, 3.1]) panel(4, 0.3, z, 2.1, 2.5, new T.Color(2.4, 2.23, 1.98));
   panel(0, 3.3, 0, 9, 10, new T.Color(0.74, 0.72, 0.69));
-  panel(0, -2.5, 0, 12, 12, new T.Color(0.26, 0.205, 0.15));
+  panel(0, -2.5, 0, 12, 12, new T.Color(0.5, 0.45, 0.385));
   panel(-4, 0.2, 0, 6, 3, new T.Color(0.44, 0.4, 0.34));
   const generator = new T.PMREMGenerator(renderer);
   const target = generator.fromScene(studio, 0.035, 0.1, 30);

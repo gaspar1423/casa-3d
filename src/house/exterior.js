@@ -2,11 +2,23 @@ import * as T from 'three';
 import { H, rise } from './constants.js';
 import { batchBoxes } from '../scene/batchBoxes.js';
 
+/** Box whose UVs are in metres, so textures keep their real size on every face. */
+function metricBox(w, h, d) {
+  const geometry = new T.BoxGeometry(w, h, d),
+    { uv, normal } = geometry.attributes;
+  for (let i = 0; i < uv.count; i++) {
+    const across = Math.abs(normal.getX(i)) > 0.5 ? d : w,
+      up = Math.abs(normal.getY(i)) > 0.5 ? d : h;
+    uv.setXY(i, uv.getX(i) * across, uv.getY(i) * up);
+  }
+  return geometry;
+}
+
 /**
  * Concrete entrance landing and flight down to the laundry.
  * Returns the extents the walking controls need to cross it.
  */
-export function buildExterior({ root, upper, lower, top, bottom }) {
+export function buildExterior({ root, upper, lower, top, bottom, concrete }) {
   const exterior = new T.Group();
   exterior.name = 'Concrete entrance and laundry stair';
   root.add(exterior);
@@ -22,7 +34,6 @@ export function buildExterior({ root, upper, lower, top, bottom }) {
   const landingLeft = runStart - stairWidth,
     farZ = stairZ - stairWidth / 2,
     nearZ = stairZ + stairWidth / 2;
-  const concreteFinish = new T.MeshStandardMaterial({ color: 0xbcb9b2, roughness: 0.95 });
   const railingFinish = new T.MeshStandardMaterial({ color: 0x545450, roughness: 0.58, metalness: 0.25 });
   const stairCube = new T.BoxGeometry(1, 1, 1);
   function exteriorBox(x, y, z, w, h, d, m) {
@@ -35,15 +46,10 @@ export function buildExterior({ root, upper, lower, top, bottom }) {
     return o;
   }
   function landing(layer, left, right, back, front, height) {
-    exteriorBox(
-      (left + right) / 2,
-      height - 0.08,
-      (back + front) / 2,
-      right - left,
-      0.16,
-      front - back,
-      concreteFinish,
-    );
+    const slab = new T.Mesh(metricBox(right - left, 0.16, front - back), concrete);
+    slab.position.set((left + right) / 2, height - 0.08, (back + front) / 2);
+    slab.castShadow = slab.receiveShadow = true;
+    exterior.add(slab);
     layer.userData.floors.push(
       [
         [left, back],
@@ -79,10 +85,7 @@ export function buildExterior({ root, upper, lower, top, bottom }) {
   }
   profile.lineTo(runEnd - runStart, -0.12);
   profile.closePath();
-  const stairSolid = new T.Mesh(
-    new T.ExtrudeGeometry(profile, { depth: stairWidth, bevelEnabled: false }),
-    concreteFinish,
-  );
+  const stairSolid = new T.Mesh(new T.ExtrudeGeometry(profile, { depth: stairWidth, bevelEnabled: false }), concrete);
   stairSolid.position.set(runStart, 0, farZ);
   stairSolid.castShadow = stairSolid.receiveShadow = true;
   exterior.add(stairSolid);

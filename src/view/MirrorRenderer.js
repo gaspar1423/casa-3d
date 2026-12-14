@@ -1,47 +1,28 @@
 import * as T from 'three';
-import { H } from '../house/constants.js';
 
-const HALL_CEILING = [
-  [-0.5, -1.4, 2.3, 2.5],
-  [-0.9, 0.47, 1.5, 1.24],
-  [-0.9, 1.958, 1.5, 1.45],
-  [-2.4, 4.59, 1.2, 10.68],
-  [-3.6, 0.4, 1.2, 2.3],
-  [-3.6, 8.29, 1.2, 2.48],
-];
+const PIXELS_PER_METRE = 256;
 
 /**
- * Draws a frame of the house. Adds the ceilings an eye-level camera should see and
+ * Draws a frame of the house. Adds the garage lid for cameras inside the garage and
  * renders the hall or powder-room mirror only when the camera faces it.
  */
 export class MirrorRenderer {
   #targets = new Map();
   #camera = new T.PerspectiveCamera();
-  #hallCeiling = new T.Group();
 
-  constructor(renderer, house, ceiling) {
-    Object.assign(this, { renderer, house, ceiling });
-    for (const [x, z, w, d] of HALL_CEILING) {
-      const part = new T.Mesh(new T.PlaneGeometry(w, d), ceiling.material);
-      part.rotation.x = Math.PI / 2;
-      part.position.set(x, H, z);
-      this.#hallCeiling.add(part);
-    }
-    this.#hallCeiling.visible = false;
-    house.lower.add(this.#hallCeiling);
+  constructor(renderer, house) {
+    Object.assign(this, { renderer, house });
   }
 
   render(view) {
-    const { root, upper, lower } = this.house,
+    const { root, upper, lower, bottom } = this.house,
       { garageLid } = upper.userData;
     const local = view.position.clone().sub(upper.position);
     garageLid.visible = upper.visible && view.isPerspectiveCamera && local.x < -5.48 && local.y > 0;
-    this.#hallCeiling.visible = this.ceiling.visible && view.position.y < H;
     try {
-      if (this.#hallCeiling.visible && lower.visible) this.#reflect(view);
+      if (bottom.overhead.visible && lower.visible) this.#reflect(view);
       this.renderer.render(root, view);
     } finally {
-      this.#hallCeiling.visible = false;
       garageLid.visible = false;
     }
   }
@@ -53,13 +34,15 @@ export class MirrorRenderer {
     const facing = view.getWorldDirection(new T.Vector3()).z > (inPowderRoom ? -0.5 : 0.25);
     if (!facing || (!inPowderRoom && position.x >= -1.78)) return;
     const mirror = inPowderRoom ? lower.userData.wcMirror : lower.userData.hallMirror;
-    const [halfW, halfH] = inPowderRoom ? [0.75, 0.315] : [0.475, 1.19];
+    const { width, height } = mirror.geometry.parameters,
+      halfW = width / 2,
+      halfH = height / 2;
     mirror.updateWorldMatrix(true, false);
     const p = mirror.worldToLocal(position.clone());
     if (p.z <= 0.07) return;
 
     const camera = this.#camera,
-      target = this.#targetFor(mirror, inPowderRoom ? [384, 162] : [192, 480]);
+      target = this.#targetFor(mirror);
     camera.position.copy(mirror.localToWorld(new T.Vector3(p.x, p.y, -p.z)));
     camera.rotation.y = mirror.rotation.y + Math.PI;
     camera.projectionMatrix.makePerspective(p.x - halfW, p.x + halfW, halfH - p.y, -halfH - p.y, p.z + 0.001, 48);
@@ -75,9 +58,13 @@ export class MirrorRenderer {
     }
   }
 
-  #targetFor(mirror, [width, height]) {
+  #targetFor(mirror) {
     if (!this.#targets.has(mirror)) {
-      const target = new T.WebGLRenderTarget(width, height);
+      const { width, height } = mirror.geometry.parameters;
+      const target = new T.WebGLRenderTarget(
+        Math.round(width * PIXELS_PER_METRE),
+        Math.round(height * PIXELS_PER_METRE),
+      );
       target.texture.repeat.x = -1;
       target.texture.offset.x = 1;
       mirror.material.map = target.texture;

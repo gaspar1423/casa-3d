@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-/** Dining set, sofa, shelving, television and fireplace. */
+/** Dining table, rug, shelving, television and fireplace. */
 export function buildLiving({
   box,
   oak,
@@ -30,8 +30,6 @@ export function buildLiving({
   table(2.7, 5.3, 2.25, 1.04, 0.75);
   contact(2.7, 0.009, 5.3, 2.7, 1.47);
   contact(2.78, 0.009, 2.46, 2.93, 1.3);
-  contact(2.56, 0.022, 7.66, 3.4, 1.22);
-  contact(3.6, 0.022, 8.36, 1.14, 1.14);
   contact(2.23, 0.022, 8.79, 1.08, 0.76);
   pottery(
     2.72,
@@ -93,43 +91,6 @@ export function buildLiving({
   book(2.13, 0.366, 8.81, 0.21, 0.16, 0.024, porcelain, -0.11);
   for (let i = 0; i < 9; i++)
     box(-0.99 + 0.053 * i, 0.95, 9.62, 0.043, 0.31 + (i % 3) * 0.024, 0.19, [sage, oak, porcelain][i % 3]);
-  // Round the cushion edges using a fillet in model metres.
-  const upholstery = mat(0xb9c0af, { roughness: 0.99 });
-  function cushion(x, y, z, w, h, d, r, finish, tilt = 0) {
-    const geo = new T.BoxGeometry(w, h, d, 12, 8, 10),
-      pos = geo.attributes.position,
-      norm = geo.attributes.normal;
-    const half = [w / 2 - r, h / 2 - r, d / 2 - r],
-      v = new T.Vector3(),
-      core = new T.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      core.set(
-        T.MathUtils.clamp(v.x, -half[0], half[0]),
-        T.MathUtils.clamp(v.y, -half[1], half[1]),
-        T.MathUtils.clamp(v.z, -half[2], half[2]),
-      );
-      v.sub(core).normalize();
-      norm.setXYZ(i, v.x, v.y, v.z);
-      core.addScaledVector(v, r);
-      pos.setXYZ(i, core.x, core.y, core.z);
-    }
-    const o = mesh(geo, finish, x, y, z);
-    o.rotation.x = tilt;
-    return o;
-  }
-  for (const x of [1.57, 2.26, 2.95, 3.64]) {
-    cushion(x, 0.47, 7.66, 0.68, 0.12, 0.65, 0.045, upholstery);
-    cushion(x, 0.67, 7.36, 0.68, 0.42, 0.16, 0.065, upholstery, -0.12);
-  }
-  cushion(3.6, 0.47, 8.35, 0.86, 0.12, 0.77, 0.045, upholstery);
-  for (const [x, angle, color] of [
-    [1.5, -0.22, 0xc3a08a],
-    [3.58, 0.22, 0xe3dac8],
-  ]) {
-    const pillow = cushion(x, 0.69, 7.52, 0.38, 0.38, 0.155, 0.066, mat(color), -0.19);
-    pillow.rotation.z = angle;
-  }
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -152,43 +113,12 @@ export function buildLiving({
     curtains(5.06, z);
     windowFill(5.24, z + 1.05, 2.1, 2.75, Math.PI / 2);
   }
-  lamp(2.7, 1.94, 5.3);
-  cylinder(2.7, 2.41, 5.3, 0.006, 0.006, 0.66, dark);
   lamp(1.0, 1.47, 8.27);
   cylinder(1, 0.69, 8.27, 0.014, 0.014, 1.38, gold);
   cylinder(1, 0.025, 8.27, 0.15, 0.16, 0.05, dark);
 
-  // Tapered oak legs and a curved, upholstered back at each dining place.
-  const oatmealSeat = mat(0xd7c8b3, { roughness: 0.96 });
-  finish('cloth', oatmealSeat, upholstery, rug);
-  function chair(x, z, ang) {
-    const covering = z > 0 ? oatmealSeat : sage;
-    const seat = sphere(x, 0.457, z, 0.236, 0.046, 0.221, covering);
-    seat.rotation.y = ang;
-    const c = Math.cos(ang),
-      s = Math.sin(ang);
-    for (const side of [-1, 1])
-      for (const end of [-1, 1]) {
-        const u = side * 0.16,
-          v = end * 0.15,
-          rear = end === 1;
-        box(x + u * c + v * s, rear ? 0.345 : 0.224, z - u * s + v * c, 0.033, rear ? 0.67 : 0.43, 0.036, oak, ang);
-      }
-    const back = sphere(x + 0.18 * s, 0.7, z + 0.18 * c, 0.231, 0.142, 0.043, covering);
-    back.rotation.order = 'YXZ';
-    back.rotation.y = ang;
-    back.rotation.x = 0.12;
-  }
-  for (const x of [1.92, 2.7, 3.48]) {
-    chair(x, 4.52, Math.PI);
-    chair(x, 6.08, 0);
-  }
-  chair(1.3, 5.3, -Math.PI / 2);
-  chair(4.1, 5.3, Math.PI / 2);
+  finish('cloth', rug);
   box(2.55, 0.008, 8.52, 3.0, 0.016, 2.23, rug);
-  box(2.6, 0.26, 7.63, 2.9, 0.38, 0.84, sage);
-  box(2.6, 0.57, 7.27, 2.9, 0.46, 0.18, sage);
-  box(3.6, 0.26, 8.38, 0.9, 0.38, 0.88, sage);
   table(2.23, 8.79, 0.91, 0.58, 0.33);
   cabinet(2.62, 10.05, 2.85, 0.38, 0.4, oak);
   box(2.62, 1.12, 10.24, 1.22, 0.69, 0.043, screen);

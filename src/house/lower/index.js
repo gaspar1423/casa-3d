@@ -1,5 +1,7 @@
 import { FloorKit } from '../shared/FloorKit.js';
 import { createFurnishings } from '../shared/Furnishings.js';
+import { Overhead } from '../shared/Overhead.js';
+import { buildCeiling } from './ceiling.js';
 import { createCabinetry } from './cabinetry.js';
 import { createDecor } from './decor.js';
 import { FloorLight } from './FloorLight.js';
@@ -10,6 +12,8 @@ import { buildLaundry } from './laundry.js';
 import { stairLeft, stairTop } from './layout.js';
 import { buildLiving } from './living.js';
 import { buildOffice } from './office.js';
+import { buildSeating } from './seating.js';
+import { buildSofa } from './sofa.js';
 import { createPalette } from './palette.js';
 import { buildPowderRoom } from './powderRoom.js';
 import { buildStairs } from './stairs.js';
@@ -22,6 +26,8 @@ const ROOMS = [
   buildHall,
   buildKitchen,
   buildLiving,
+  buildSofa,
+  buildSeating,
   buildLaundry,
   buildOffice,
   buildPowderRoom,
@@ -30,7 +36,18 @@ const ROOMS = [
 
 /** Builds Piso -1 into `scene` and returns the points other parts connect to. */
 export function buildLower(scene, services) {
-  const { finishes, lamps, furnishingMaterials, addLabel, flight, stools, officeModel, loadTexture } = services;
+  const {
+    finishes,
+    lamps,
+    furnishingMaterials,
+    overheadMaterials,
+    addLabel,
+    flight,
+    stools,
+    officeModel,
+    loadTexture,
+    upholstery,
+  } = services;
   const floorLight = new FloorLight();
   lamps.onChange((evening) => floorLight.setEvening(evening));
   const palette = createPalette({ ...services, floorLight });
@@ -48,6 +65,7 @@ export function buildLower(scene, services) {
     stools,
     officeModel,
     loadTexture,
+    upholstery,
     floorLight,
     wallFootprints: floorLight.wallFootprints,
     finish: finishes.finish,
@@ -57,5 +75,13 @@ export function buildLower(scene, services) {
   };
   Object.assign(floor, createWallBuilder(floor), createCabinetry(floor), createDecor(floor));
   for (const build of ROOMS) build(floor);
-  return { x: (stairLeft - 3) / 2, z: stairTop, width: 1.2, laundryDoor: [-1.76, -2.76 + 0.54 + 0.85 / 2] };
+  const overhead = new Overhead(scene, overheadMaterials, lamps);
+  buildCeiling(overhead);
+  return {
+    overhead,
+    x: (stairLeft - 3) / 2,
+    z: stairTop,
+    width: 1.2,
+    laundryDoor: [-1.76, -2.76 + 0.54 + 0.85 / 2],
+  };
 }

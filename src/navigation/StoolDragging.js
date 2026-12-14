@@ -1,7 +1,7 @@
 import * as T from 'three';
 
-const AREA = { x: [1.52, 4.04], z: [3.18, 4.04] };
-const MIN_GAP = 0.42;
+const AREA = { x: [1.52, 4.04], z: [3.18, 4.0] };
+const MIN_GAP = 0.46;
 
 /** Lets the island stools be dragged in the dollhouse view of Piso -1. */
 export class StoolDragging {

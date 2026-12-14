@@ -4,7 +4,7 @@ import * as T from 'three';
  * Office furniture modelled in Blender. The model holds one batch per material;
  * each vertex stores a 0.2 mm position, a normal and baked occlusion.
  */
-export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, barrier, scene, lampLights }) {
+export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, contact, barrier, scene, lampLights }) {
   function officeTexture(name) {
     const texture = loadTexture('assets/textures/office-' + name + '.jpg');
     if (name.endsWith('-color')) texture.encoding = T.sRGBEncoding;
@@ -35,13 +35,7 @@ export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, b
     geo.setAttribute('color', new T.BufferAttribute(colors, 3, true));
     geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes(part.i).buffer), 1));
     const coating = mat(parseInt(part.color, 16), { roughness: part.rough, metalness: part.metal, vertexColors: true });
-    const kind = part.name.startsWith('Oiled European oak')
-      ? 'oak'
-      : part.name === 'Woven ash upholstery'
-        ? 'fabric'
-        : part.name === 'Glass display'
-          ? 'screen'
-          : null;
+    const kind = part.name === 'Woven ash upholstery' ? 'fabric' : part.name === 'Glass display' ? 'screen' : null;
     if (kind) {
       const uv = new Float32Array(count * 2);
       for (let i = 0; i < count; i++) {
@@ -49,9 +43,6 @@ export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, b
         if (kind === 'screen') {
           uv[2 * i] = (x - 2.03) / 1.64;
           uv[2 * i + 1] = (y - 0.98) / 0.36;
-        } else if (kind === 'oak') {
-          uv[2 * i] = x / 1.7;
-          uv[2 * i + 1] = -z / 0.64;
         } else {
           uv[2 * i] = x / 0.125;
           uv[2 * i + 1] = (y - z) / 0.125;
@@ -66,13 +57,16 @@ export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, b
         coating.emissiveIntensity = 0.6;
       } else {
         coating.bumpMap = officeTexture(kind + '-bump');
-        coating.bumpScale = kind === 'oak' ? 0.00045 : 0.00028;
+        coating.bumpScale = 0.00028;
       }
     }
     if (part.name.startsWith('Satin leaf')) coating.side = T.DoubleSide;
     const piece = mesh(geo, coating, 0, 0, 0);
     piece.name = 'Office · ' + part.name;
   }
+  contact(2.85, 0.009, -2.1, 2.0, 1.2); // Desk
+  contact(2.83, 0.011, -1.48, 0.95, 0.95); // Chair
+  contact(0.96, 0.009, -1.45, 0.62, 2.0); // Bookcase
   windowFill(5.08, -1.32, 0.83, 2.1, Math.PI / 2);
   const deskLight = new T.PointLight(0xffcb92, 0, 1.1, 2);
   deskLight.position.set(3.425, 0.962, -2.35);

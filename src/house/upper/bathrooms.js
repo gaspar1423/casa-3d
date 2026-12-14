@@ -86,10 +86,12 @@ export function buildBathrooms({
   box(middleBasinX, 0.85, middleBasinZ, 0.69, 0.08, 0.48, white);
   sphere(middleBasinX, 0.895, middleBasinZ, 0.2, 0.018, 0.13, stone);
   tap(middleBasinX, 0.89, middleBasinZ + 0.178, 0, -1);
-  const middleWcZ = bath2Start + 0.61;
-  box(-1.03, 0.56, middleWcZ - 0.21, 0.39, 0.7, 0.17, white);
-  sphere(-1.03, 0.3, middleWcZ, 0.22, 0.21, 0.31, white);
-  sphere(-1.03, 0.489, middleWcZ + 0.03, 0.14, 0.018, 0.195, stone);
+  // The WC backs onto the wall opposite the shower, midway between the door wall and the vanity.
+  const middleRight = L + 2.15,
+    middleWcZ = bath2Start + 0.65;
+  box(middleRight - 0.095, 0.53, middleWcZ, 0.16, 0.68, 0.39, white);
+  sphere(middleRight - 0.3, 0.3, middleWcZ, 0.31, 0.21, 0.22, white);
+  sphere(middleRight - 0.33, 0.489, middleWcZ, 0.195, 0.018, 0.14, stone);
   // Built-in vanity follows the diagonal at the back and has a straight front.
   const inset = 0.025,
     counterFront = tubEnd + 0.015;
@@ -154,14 +156,15 @@ export function buildBathrooms({
   plant(upperRight - 0.2, 0.895, upperBasinZ - 0.265, 0.38);
   vanityMirror(-1.22, bath2End - 0.025, -1, 0.68);
   plant(-1.45, 0.895, bath2End - 0.26, 0.38);
-  const suiteMirrorX = sinkX;
-  const suiteMirrorZ = vanityBack(suiteMirrorX) - 0.049;
-  for (const [h, w, height, d, material, off] of [
-    [1.54, 0.64, 0.76, 0.04, oak, 0],
-    [1.54, 0.6, 0.72, 0.012, mirror, -0.027],
-    [1.99, 0.48, 0.045, 0.065, opal, -0.044],
-  ]) {
-    box(suiteMirrorX, h, suiteMirrorZ + off, w, height, d, material, -Math.atan(bathSlope));
-  }
+  // The suite mirror spans the diagonal wall from side to side; its light stays over the basin.
+  const backAngle = Math.atan(bathSlope),
+    mirrorDepth = 0.04;
+  const mirrorWidth = (bathRight - vanityLeft - 0.006 - mirrorDepth * Math.sin(backAngle)) / Math.cos(backAngle);
+  for (const [x, h, w, height, d, material, off] of [
+    [(vanityLeft + bathRight) / 2, 1.54, mirrorWidth, 0.76, mirrorDepth, oak, 0],
+    [(vanityLeft + bathRight) / 2, 1.54, mirrorWidth - 0.04, 0.72, 0.012, mirror, -0.027],
+    [sinkX, 1.99, 0.48, 0.045, 0.065, opal, -0.044],
+  ])
+    box(x, h, vanityBack(x) - 0.049 + off, w, height, d, material, -backAngle);
   plant(vanityLeft + 0.23, 0.84, counterFront + 0.16, 0.62);
 }

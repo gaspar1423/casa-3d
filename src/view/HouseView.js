@@ -21,7 +21,7 @@ export class HouseView {
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     const reflections = createRoomReflections(renderer);
-    if (reflections) house.finishes.setEnvironment(reflections);
+    if (reflections) house.finishes.setEnvironment(reflections, house.root);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -44,17 +44,7 @@ export class HouseView {
     });
     for (const control of [this.orbit, this.look]) control.addEventListener('change', () => this.invalidate());
 
-    this.ceiling = new T.Mesh(
-      new T.PlaneGeometry(5.25, 10.3),
-      new T.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 1 }),
-    );
-    this.ceiling.castShadow = true;
-    this.ceiling.material.shadowSide = T.DoubleSide;
-    this.ceiling.rotation.x = Math.PI / 2;
-    this.ceiling.position.set(2.625, H, 5.15);
-    this.ceiling.visible = false;
-    house.lower.add(this.ceiling);
-    this.frame = new MirrorRenderer(renderer, house, this.ceiling);
+    this.frame = new MirrorRenderer(renderer, house);
     this.refresh();
   }
 
@@ -95,10 +85,19 @@ export class HouseView {
   setInterior(inside) {
     if (!inside) this.setFieldOfView(67);
     this.inside = inside;
-    this.ceiling.visible = inside;
+    this.#showCeilings(inside);
     this.look.enabled = inside;
     this.orbit.enabled = !inside;
     this.refresh();
+  }
+
+  /** Ceilings belong to interior views; the dollhouse stays open from above. */
+  #showCeilings(visible) {
+    for (const ceiling of this.#ceilings) ceiling.visible = visible;
+  }
+
+  get #ceilings() {
+    return [this.house.top.overhead, this.house.bottom.overhead];
   }
 
   setFieldOfView(degrees) {
@@ -195,7 +194,7 @@ export class HouseView {
 
   /** Draws one still of the house onto a 2D canvas, then restores the live view. */
   captureStill(canvas, { level, position, direction, fov, aspect, showUpper, closeLaundryDoor }) {
-    const { house, renderer, ceiling, surroundings } = this,
+    const { house, renderer, surroundings } = this,
       { upper, lower } = house;
     const group = house[level],
       laundryDoor = lower.userData.laundryLeaf;
@@ -206,7 +205,7 @@ export class HouseView {
     canvas.height = Math.round(canvas.width / aspect);
     const size = renderer.getSize(new T.Vector2()),
       ratio = renderer.getPixelRatio();
-    const layers = [upper, lower, surroundings.groundCover, ceiling],
+    const layers = [upper, lower, surroundings.groundCover, ...this.#ceilings],
       visible = layers.map((o) => o.visible);
     const doorAngle = laundryDoor.rotation.y;
     try {
@@ -214,7 +213,7 @@ export class HouseView {
       upper.visible = level === 'upper' || showUpper;
       lower.visible = level === 'lower';
       surroundings.groundCover.visible = !lower.visible;
-      ceiling.visible = lower.visible;
+      this.#showCeilings(true);
       renderer.setPixelRatio(1);
       renderer.setSize(canvas.width, canvas.height, false);
       this.refresh();

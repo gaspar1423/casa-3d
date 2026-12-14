@@ -22,17 +22,9 @@ export function createDecor({ cylinder, terracotta, stone, sphere, sage, moss, b
       leaf.rotation.x = Math.sin(a) * 0.68;
     }
   }
-  function pendant(x, z, base, radius) {
-    const shadeHeight = radius * 0.95,
-      stem = H - base - shadeHeight;
-    cylinder(x, H - 0.022, z, 0.063, 0.063, 0.044, brass);
-    cylinder(x, H - stem / 2, z, 0.008, 0.008, stem, frame);
-    cylinder(x, base + shadeHeight / 2, z, radius * 0.46, radius, shadeHeight, oatmeal);
-    cylinder(x, base + 0.004, z, radius * 0.92, radius * 0.92, 0.012, opal);
-  }
   function hangingPlant(x, z) {
     cylinder(x, (H + 2.2) / 2, z, 0.005, 0.005, H - 2.2, brass);
     plant(x, 2.14, z, 0.75);
   }
-  return { plant, pendant, hangingPlant };
+  return { plant, hangingPlant };
 }
