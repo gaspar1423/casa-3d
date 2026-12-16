@@ -46,7 +46,7 @@ export function connectControls({ view, navigation, labels, panels }) {
     showFloor(view.mode);
     view.fit(true);
   });
-  onClick('reset', () => showFloor('lower'));
+  onClick('reset', () => showFloor('both'));
   onClick('kitchen', () => {
     navigation.leave();
     view.showKitchen();
@@ -66,7 +66,7 @@ export function connectControls({ view, navigation, labels, panels }) {
   byId('areas').onclick = () => setPressed('areas', labels.toggle());
   connectSurfaceSwitch(view);
   connectTouchPad(navigation.walk);
-  showFloor('lower');
+  showFloor('both');
 }
 
 /** Detailed surfaces are a desktop option; phones always use the light version. */

@@ -1,7 +1,5 @@
-import { H } from '../constants.js';
-
 /** Small reusable objects of Piso 0. */
-export function createDecor({ cylinder, terracotta, stone, sphere, sage, moss, brass, frame, oatmeal, opal }) {
+export function createDecor({ cylinder, terracotta, stone, sphere, sage, moss }) {
   function plant(x, base, z, scale) {
     const s = scale;
     cylinder(x, base + 0.1 * s, z, 0.118 * s, 0.083 * s, 0.2 * s, terracotta);
@@ -22,9 +20,5 @@ export function createDecor({ cylinder, terracotta, stone, sphere, sage, moss, b
       leaf.rotation.x = Math.sin(a) * 0.68;
     }
   }
-  function hangingPlant(x, z) {
-    cylinder(x, (H + 2.2) / 2, z, 0.005, 0.005, H - 2.2, brass);
-    plant(x, 2.14, z, 0.75);
-  }
-  return { plant, hangingPlant };
+  return { plant };
 }

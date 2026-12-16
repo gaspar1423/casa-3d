@@ -9,7 +9,7 @@ const isNarrow = () => innerWidth < 780;
 
 /** Owns the renderer and cameras: which floors are shown, from where, and when to redraw. */
 export class HouseView {
-  mode = 'lower';
+  mode = 'both';
   inside = false;
   evening = false;
   #dirty = true;
@@ -164,14 +164,16 @@ export class HouseView {
           corner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
           extent = Math.max(extent, Math.abs(corner.y), Math.abs(corner.x) / aspect);
         }
-    extent *= mode === 'lower' ? (isNarrow() ? 1.065 : 1.035) : isNarrow() ? 1.26 : 1.08;
+    extent *= mode === 'lower' ? (isNarrow() ? 1.065 : 1.035) : isNarrow() ? (mode === 'both' ? 1.08 : 1.26) : 1.08;
     Object.assign(camera, { left: -extent * aspect, right: extent * aspect, top: extent, bottom: -extent });
     camera.updateProjectionMatrix();
   }
 
   #dollhouseOffset(topDown) {
     if (topDown) return new T.Vector3(0, 38, 0.001);
-    if (this.mode === 'lower') return isNarrow() ? new T.Vector3(23, 26, 7) : new T.Vector3(6, 27, 19);
+    // Phones are tall, so the house is turned to run up the screen.
+    if (isNarrow() && this.mode !== 'upper') return new T.Vector3(23, 26, 7);
+    if (this.mode === 'lower') return new T.Vector3(6, 27, 19);
     return new T.Vector3(14, this.mode === 'both' ? 14 : 24, 19);
   }
 

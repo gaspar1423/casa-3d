@@ -16,7 +16,6 @@ export function buildBedrooms({
   curtains,
   windowFill,
   contact,
-  hangingPlant,
 }) {
   // Furniture dimensions are in metres. Accessories mounted to a bed or bench
   // belong to its footprint; keep the routes around those assemblies clear.
@@ -59,7 +58,4 @@ export function buildBedrooms({
   bed(1.95, 6.25, -1, 0xc6a189);
   bed(2, 8.63, 1, 0x9aaeb3);
   // Ceiling-hung plants keep all three bedside and window approaches free.
-  hangingPlant(0.43, 0.41);
-  hangingPlant(0.2, 6.76);
-  hangingPlant(0.43, 7.91);
 }
