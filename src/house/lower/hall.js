@@ -3,9 +3,11 @@ import { H } from '../constants.js';
 import { wardrobeZ, hallEnd, recessZ, leftRear, stairLeft, stairRear, stairRight } from './layout.js';
 
 /** Hall storage, stoneware planting and mirror. */
-export function buildHall({ frontRun, mat, pottery, cylinder, contact, scene, box, mirrorFace }) {
-  frontRun(-0.9, wardrobeZ + 0.429, 1.5, 0.858, H, 3);
-  frontRun(-0.9, (hallEnd + recessZ) / 2, 1.5, recessZ - hallEnd - 0.09, H, 2, -1);
+export function buildHall({ frontRun, mat, pottery, cylinder, contact, scene, box, mirrorFace, cream, reveal }) {
+  // Handleless cream fronts, matching the kitchen they face.
+  const doors = { front: cream, reveal };
+  frontRun(-0.9, wardrobeZ + 0.429, 1.5, 0.858, H, 3, 1, doors);
+  frontRun(-0.9, (hallEnd + recessZ) / 2, 1.5, recessZ - hallEnd - 0.09, H, 2, -1, doors);
   // Two matte stoneware pots. Batch the branches and leaves for mobile.
   {
     const clay = mat(0xe4cfb3),

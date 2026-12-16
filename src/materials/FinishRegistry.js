@@ -34,8 +34,9 @@ function createDetailMaps(kind) {
         tone = 240 + 9 * top + noise * 8;
         rough = 245;
       } else {
-        height = 128 + noise * (kind === 'lacquer' ? 14 : 62);
-        rough = (kind === 'stone' ? 185 : 215) + noise * (kind === 'lacquer' ? 12 : 45);
+        const smooth = kind === 'lacquer' || kind === 'matte';
+        height = 128 + noise * (smooth ? 14 : 62);
+        rough = (kind === 'stone' ? 185 : 215) + noise * (smooth ? 12 : 45);
       }
       pixels[i] = pixels[i + 1] = pixels[i + 2] = tone;
       pixels[i + 3] = 255;
@@ -64,7 +65,8 @@ const FINISHES = {
   cloth: [0.99, 0.0014],
   plaster: [0.96, 0.0008],
   lacquer: [0.36, 0.00015],
-  stone: [0.34, 0.00055],
+  matte: [0.62, 0.00012],
+  stone: [0.13, 0.0002],
 };
 
 /**

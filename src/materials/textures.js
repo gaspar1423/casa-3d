@@ -138,7 +138,8 @@ export function stoneTextures() {
   const stoneCanvas = document.createElement('canvas');
   stoneCanvas.width = stoneCanvas.height = 256;
   const stoneCtx = stoneCanvas.getContext('2d');
-  stoneCtx.fillStyle = '#302f2e';
+  // Preto Angola: near-black with a fine, barely visible grey speckle.
+  stoneCtx.fillStyle = '#1d1d1e';
   stoneCtx.fillRect(0, 0, 256, 256);
   let stoneSeed = 1729;
   function sampleStone() {
@@ -146,7 +147,7 @@ export function stoneTextures() {
     return stoneSeed / 4294967296;
   }
   for (let n = 0; n < 15000; n++) {
-    const value = 25 + Math.floor(sampleStone() * 45);
+    const value = 18 + Math.floor(sampleStone() * 34);
     stoneCtx.fillStyle = 'rgb(' + [value + 2, value + 1, value].join(',') + ')';
     stoneCtx.fillRect(sampleStone() * 256, sampleStone() * 256, 0.5 + sampleStone() * 2, 0.5 + sampleStone());
   }
@@ -174,6 +175,24 @@ export function stoneTextures() {
   cosyMap.repeat.set(1 / 0.6, 1 / 0.6);
   cosyMap.offset.set(0.2 / 0.6, 0.05 / 0.6);
   return { granite, cosyBege: cosyMap };
+}
+/** Vertical brushing for stainless steel: a roughness map, streaks along V. */
+export function brushedSteelTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 4;
+  const g = c.getContext('2d');
+  let seed = 811;
+  for (let x = 0; x < 256; x++) {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    const v = 120 + Math.floor((seed / 4294967296) * 70);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(x, 0, 1, 4);
+  }
+  const t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
 }
 /** Terrace pavers. */
 export function pavingTexture() {

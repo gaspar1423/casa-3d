@@ -1,4 +1,4 @@
-import { pattern, pavingTexture, stoneTextures } from '../../materials/textures.js';
+import { brushedSteelTexture, pattern, pavingTexture, stoneTextures } from '../../materials/textures.js';
 import { standardFactory } from '../../materials/standard.js';
 
 /** Materials of Piso -1 and the garden. */
@@ -16,7 +16,11 @@ export function createPalette({ finishes, floorOak, floorLight }) {
     stone: mat(0xb1afa2),
     gold: mat(0xcba65d, { metalness: 0.74, roughness: 0.27 }),
     glass: mat(0xb7dada, { transparent: true, opacity: 0.25, depthWrite: false }),
-    granite: mat(0xffffff, { roughness: 0.27, map: granite }),
+    granite: mat(0xffffff, { roughness: 0.1, map: granite }),
+    // Kitchen: warm cream matt fronts, the dark reveal seen between them, brushed steel.
+    cream: mat(0xebdec7, { roughness: 0.62 }),
+    reveal: mat(0x6d6457),
+    brushed: mat(0xd0d1cf, { metalness: 0.82, roughness: 0.42, roughnessMap: brushedSteelTexture() }),
     sage: mat(0x889d8b),
     screen: mat(0x293936),
     porcelain: mat(0xd4c4ad, { roughness: 0.37 }),
@@ -31,7 +35,8 @@ export function createPalette({ finishes, floorOak, floorLight }) {
   finishes.finish('joinery', palette.oak);
   finishes.finish('plaster', palette.wallMat);
   finishes.finish('lacquer', palette.ivory);
+  finishes.finish('matte', palette.cream);
   finishes.finish('stone', palette.granite);
-  finishes.reflective.push(palette.planks, palette.ivory, palette.granite, palette.steel, palette.gold, palette.glass);
+  finishes.reflective.push(palette.planks, palette.ivory, palette.granite, palette.steel, palette.brushed, palette.gold, palette.glass);
   return palette;
 }
