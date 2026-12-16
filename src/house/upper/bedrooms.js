@@ -57,5 +57,4 @@ export function buildBedrooms({
   bed(2.0, 1.11, 1, 0x94aaa0);
   bed(1.95, 6.25, -1, 0xc6a189);
   bed(2, 8.63, 1, 0x9aaeb3);
-  // Ceiling-hung plants keep all three bedside and window approaches free.
 }
