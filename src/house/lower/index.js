@@ -45,6 +45,7 @@ export function buildLower(scene, services) {
     flight,
     stools,
     officeModel,
+    kitchenModel,
     loadTexture,
     upholstery,
   } = services;
@@ -64,6 +65,7 @@ export function buildLower(scene, services) {
     flight,
     stools,
     officeModel,
+    kitchenModel,
     loadTexture,
     upholstery,
     floorLight,

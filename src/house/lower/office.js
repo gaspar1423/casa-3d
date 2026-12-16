@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { bakedGeometry } from '../shared/bakedModel.js';
 
 /**
  * Office furniture modelled in Blender. The model holds one batch per material;
@@ -12,28 +13,10 @@ export function buildOffice({ officeModel, loadTexture, mat, mesh, windowFill, c
     texture.anisotropy = 4;
     return texture;
   }
-  function bytes(encoded) {
-    return Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0));
-  }
   for (const part of officeModel) {
-    const packed = bytes(part.v),
-      view = new DataView(packed.buffer),
-      count = packed.length / 10;
-    const positions = new Float32Array(count * 3),
-      normals = new Int8Array(count * 3),
-      colors = new Uint8Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      for (let axis = 0; axis < 3; axis++) {
-        positions[i * 3 + axis] = view.getInt16(i * 10 + axis * 2, true) / 5000;
-        normals[i * 3 + axis] = view.getInt8(i * 10 + 6 + axis);
-        colors[i * 3 + axis] = packed[i * 10 + 9];
-      }
-    }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.BufferAttribute(positions, 3));
-    geo.setAttribute('normal', new T.BufferAttribute(normals, 3, true));
-    geo.setAttribute('color', new T.BufferAttribute(colors, 3, true));
-    geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes(part.i).buffer), 1));
+    const geo = bakedGeometry(part),
+      positions = geo.attributes.position.array,
+      count = positions.length / 3;
     const coating = mat(parseInt(part.color, 16), { roughness: part.rough, metalness: part.metal, vertexColors: true });
     const kind = part.name === 'Woven ash upholstery' ? 'fabric' : part.name === 'Glass display' ? 'screen' : null;
     if (kind) {
