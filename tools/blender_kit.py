@@ -91,8 +91,9 @@ def cylinder(name, x, y, z, r_top, r_bottom, h, mat, axis="y", segments=24, beve
     return finish_object(bm, name, mat, density=density)
 
 
-def lathe(name, x, y, z, profile, mat, segments=40):
-    """Spins (radius, height) points around a vertical axis."""
+def lathe(name, x, y, z, profile, mat, segments=40, squash=1.0):
+    """Spins (radius, height) points around a vertical axis; `squash` scales
+    the result along the page's z, for oval shapes."""
     bm = bmesh.new()
     prev = None
     for r, h in profile:
@@ -103,6 +104,7 @@ def lathe(name, x, y, z, profile, mat, segments=40):
     bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1), angle=math.tau, steps=segments, use_merge=True)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.scale(bm, vec=(1, squash, 1), verts=bm.verts)
     bmesh.ops.translate(bm, vec=to_blender(x, y, z), verts=bm.verts)
     return finish_object(bm, name, mat, density=0)
 
@@ -189,8 +191,23 @@ def bake(exclude):
     return targets
 
 
+def covered(obj, me, tri, dg, gap=0.006):
+    """True when rays from the face's centre and near its corners, along its
+    normal, all meet a surface within `gap` metres."""
+    mw = obj.matrix_world
+    normal = (mw.to_3x3() @ tri.normal).normalized()
+    corners = [mw @ me.vertices[v].co for v in tri.vertices]
+    centre = sum(corners, Vector()) / 3
+    for p in [centre] + [c.lerp(centre, 0.15) for c in corners]:
+        hit, *_ = bpy.context.scene.ray_cast(dg, p + normal * 1e-4, normal, distance=gap)
+        if not hit:
+            return False
+    return True
+
+
 def export(objects, path, materials):
     parts = {}
+    dg = bpy.context.evaluated_depsgraph_get()
     for obj in objects:
         me = obj.data
         me.calc_loop_triangles()
@@ -201,9 +218,9 @@ def export(objects, path, materials):
         for tri in me.loop_triangles:
             name = me.materials[tri.material_index].name
             part = parts.setdefault(name, {"index": {}, "verts": [], "tris": []})
-            # Faces in full shadow are hidden (against a wall, the floor or behind a
-            # door). Tops always stay: the dollhouse view looks down on them.
-            if tri.normal.z < 0.5 and max(ao[loop].color[0] for loop in tri.loops) < 0.004:
+            # Faces in full shadow with something solid right in front of them are
+            # hidden (against a wall, on the floor, behind a door) and left out.
+            if max(ao[loop].color[0] for loop in tri.loops) < 0.004 and covered(obj, me, tri, dg):
                 continue
             ids = []
             for loop in tri.loops:
