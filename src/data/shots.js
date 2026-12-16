@@ -2,7 +2,8 @@
 export const shots = {
   garage: ['Garage · Piso 0', 'upper', [-15.55, 1.32, 5.3], [1, -0.027, 0.012], 41],
   kitchen: ['Kitchen from the living room', 'lower', [2.65, 1.32, 8.92], [0.025, -0.103, -1], 44],
-  living: ['Living room from the kitchen', 'lower', [2.45, 1.55, 3.55], [0, -0.106, 1], 49],
+  // Just above the island top, as in the photo, whose foreground is the worktop.
+  living: ['Living room from the kitchen', 'lower', [2.64, 1.22, 2.56], [0.011, -0.045, 1], 48],
   bath: ['Suite bathroom · Piso 0', 'upper', [-1.49, 1.38, 9.04], [0.015, -0.29, 1], 76],
   wc: ['Bathroom · Piso −1', 'lower', [-1.71, 1.21, 1.915], [1, -0.32, 0.045], 82],
   hall: ['Stair hall · Piso −1', 'lower', [-2.63, 1.52, 7.53], [0.155, -0.085, -1], 58],
