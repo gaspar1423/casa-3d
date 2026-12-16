@@ -46,10 +46,21 @@ export function buildKitchen({
   }
   box(0.633, 1.27, 2.22, 0.006, 0.36, 0.25, dark);
   box(0.636, 1.135, 2.22, 0.012, 0.012, 0.2, steel);
-  // Tall cupboard beside the fridge.
+  // Tall cupboard beside the fridge, housing two stacked built-in ovens as in
+  // the reference photo. Where the ovens go is not decided yet.
   cabinet(0.31, 0.72, 0.6, 1.24, 2.18, cream);
   box(0.6115, 1.09, 0.73, 0.002, 2.15, 0.61, reveal);
-  box(0.62, 1.09, 0.73, 0.016, 2.15, 0.6, cream);
+  const ovenZ = 0.73,
+    ovenW = 0.596;
+  for (const [y0, y1] of [
+    [0.015, 0.87],
+    [1.936, 2.165],
+  ])
+    box(0.62, (y0 + y1) / 2, ovenZ, 0.016, y1 - y0, 0.6, cream);
+  const ovenGlass = mat(0x1a1b1c, { roughness: 0.08 });
+  reflectiveFinishes.push(ovenGlass);
+  oven(0.876, 0.594);
+  oven(1.476, 0.454);
   frontRun(2.78, 2.46, 2.55, 0.95, 0.88, 4, 1, doors);
   box(2.78, 0.915, 2.59, 2.59, 0.065, 1.2, granite);
   box(2.78, 0.954, 2.37, 0.61, 0.016, 0.52, dark);
@@ -125,6 +136,17 @@ export function buildKitchen({
     [0, 0.04],
   ])
     sphere(3.38 + dx, top + 0.055, 0.25 + dz, 0.038, 0.034, 0.034, lemon);
+
+  /** A built-in oven facing the kitchen: black glass, steel control band and bar handle. */
+  function oven(y0, h) {
+    box(0.621, y0 + h / 2, ovenZ, 0.018, h, ovenW, ovenGlass);
+    box(0.631, y0 + h - 0.045, ovenZ, 0.003, 0.08, ovenW - 0.006, brushed);
+    box(0.633, y0 + h - 0.045, ovenZ, 0.002, 0.03, 0.1, dark);
+    box(0.6305, y0 + (h - 0.12) / 2 + 0.02, ovenZ, 0.002, h - 0.24, ovenW - 0.14, dark);
+    const handle = cylinder(0.66, y0 + h - 0.12, ovenZ, 0.009, 0.009, ovenW - 0.1, steel);
+    handle.rotation.x = Math.PI / 2;
+    for (const dz of [-1, 1]) box(0.645, y0 + h - 0.12, ovenZ + dz * (ovenW / 2 - 0.07), 0.03, 0.014, 0.014, steel);
+  }
 
   /** Swan-neck mixer standing behind the sink, spout over its centre. */
   function swanNeckTap(x, z) {
