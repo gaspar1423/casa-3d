@@ -118,14 +118,15 @@ def ellipsoid(name, x, y, z, rx, ry, rz, mat, turn=(0, 0, 0), segments=16):
     return finish_object(bm, name, mat, density=0)
 
 
-def pipe(name, points, radius, mat, resolution=4):
-    """A round tube along page-coordinate points."""
+def pipe(name, points, radius, mat, resolution=4, closed=False):
+    """A round tube along page-coordinate points; `closed` joins the ends into a ring."""
     curve = bpy.data.curves.new(name, "CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = radius
     curve.bevel_resolution = resolution
     curve.use_fill_caps = True
     spline = curve.splines.new("POLY")
+    spline.use_cyclic_u = closed
     spline.points.add(len(points) - 1)
     for p, co in zip(spline.points, points):
         p.co = (*to_blender(*co), 1)
@@ -140,6 +141,38 @@ def pipe(name, points, radius, mat, resolution=4):
     me.materials.append(material(mat))
     me.shade_smooth()
     return mesh_obj
+
+
+def trailing_plant(x, y, z, pot, rim, strands):
+    """A pothos in a ceramic pot standing on a surface at height y.
+
+    `pot` is the pot's lathe profile and `rim` the soil height above y. Each
+    strand is ((ex, ez), drop, (ox, oz)): it crosses the surface to the edge
+    point, then falls `drop` metres, drifting outwards along (ox, oz).
+    """
+    lathe("Pot", x, y, z, pot, "Pot ceramic", segments=40)
+    radius = max(r for r, _ in pot)
+    cylinder("Soil", x, y + rim + 0.001, z, radius * 0.88, radius * 0.88, 0.004, "Soil", segments=24)
+    leaf = lambda px, py, pz, yaw, tilt, s=1.0: ellipsoid("Leaf", px, py, pz, 0.03 * s, 0.004, 0.024 * s, "Pothos leaf", turn=(tilt, yaw), segments=8)
+    # A crown of leaves over the pot.
+    for i in range(26):
+        a = i * 2.399
+        r = 0.02 + radius * 0.85 * math.sqrt(i / 26)
+        leaf(x + r * math.cos(a), y + rim + 0.02 + 0.05 * (1 - r / (radius * 1.1)) + 0.015 * (i % 3), z + r * math.sin(a), a, 0.5 * math.cos(i), 0.8 + 0.3 * (i % 2))
+    for s, ((ex, ez), drop, (ox, oz)) in enumerate(strands):
+        pts = []
+        for i in range(7):  # over the surface, sagging onto it
+            t = i / 6
+            pts.append((x + (ex - x) * t, y + rim - (rim - 0.008) * t * t, z + (ez - z) * t))
+        for i in range(1, 9):  # falling, drifting outwards and swaying sideways
+            t = i / 8
+            sway = 0.02 * math.sin(t * 2 + s)
+            pts.append((ex + ox * 0.015 * t - oz * sway, y + 0.02 - drop * t, ez + oz * 0.015 * t + ox * sway))
+        pipe("Stem", pts, 0.0018, "Stem", resolution=1)
+        for i, (px, py, pz) in enumerate(pts[2:], 2):
+            side = 1 if i % 2 else -1
+            yaw = math.atan2(pz - z, px - x) + side * 1.2
+            leaf(px + 0.012 * math.cos(yaw), py - 0.01, pz + 0.012 * math.sin(yaw), yaw, 0.9 * side if i > 7 else 0.3 * side, 0.65 + 0.25 * ((i + s) % 3) / 2)
 
 
 def cut(target, cutter, transfer_materials=False):

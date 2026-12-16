@@ -10,8 +10,9 @@ function bytes(encoded) {
  * any), a normal and baked occlusion, which
  * becomes a grey vertex colour. With `projectUv`, faces also get world-space
  * UVs in metres, projected along their main axis, so tiling finishes apply.
+ * `occlusion` scales the baked shadow: 1 as baked, 0 none.
  */
-export function bakedGeometry(part, { projectUv = false } = {}) {
+export function bakedGeometry(part, { projectUv = false, occlusion = 1 } = {}) {
   const packed = bytes(part.v),
     view = new DataView(packed.buffer),
     count = packed.length / 10;
@@ -24,7 +25,7 @@ export function bakedGeometry(part, { projectUv = false } = {}) {
     for (let axis = 0; axis < 3; axis++) {
       positions[i * 3 + axis] = origin[axis] + view.getInt16(i * 10 + axis * 2, true) / 5000;
       normals[i * 3 + axis] = view.getInt8(i * 10 + 6 + axis);
-      colors[i * 3 + axis] = packed[i * 10 + 9];
+      colors[i * 3 + axis] = 255 - occlusion * (255 - packed[i * 10 + 9]);
     }
   }
   const geo = new T.BufferGeometry();
@@ -49,9 +50,15 @@ export function bakedGeometry(part, { projectUv = false } = {}) {
 /**
  * Adds every batch of a baked model to the storey, one material per name.
  * `extras` adds material settings by name, `finishes` registers realistic
- * finishes, and `glossy` names the materials that reflect the room.
+ * finishes, `glossy` names the materials that reflect the room, and
+ * `occlusion` softens the baked shadow of some materials (1 as baked).
  */
-export function addBakedModel(model, label, { mat, mesh, finish, reflectiveFinishes }, { extras = {}, finishes = {}, glossy = [] }) {
+export function addBakedModel(
+  model,
+  label,
+  { mat, mesh, finish, reflectiveFinishes },
+  { extras = {}, finishes = {}, glossy = [], occlusion = {} },
+) {
   const materials = new Map();
   for (const part of model) {
     if (!materials.has(part.name)) {
@@ -66,7 +73,8 @@ export function addBakedModel(model, label, { mat, mesh, finish, reflectiveFinis
       if (glossy.includes(part.name)) reflectiveFinishes.push(m);
       materials.set(part.name, m);
     }
-    mesh(bakedGeometry(part, { projectUv: true }), materials.get(part.name), 0, 0, 0).name = `${label} · ${part.name}`;
+    const geometry = bakedGeometry(part, { projectUv: true, occlusion: occlusion[part.name] ?? 1 });
+    mesh(geometry, materials.get(part.name), 0, 0, 0).name = `${label} · ${part.name}`;
   }
   return materials;
 }

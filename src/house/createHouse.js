@@ -11,7 +11,7 @@ import { createOverheadMaterials } from './shared/Overhead.js';
 import { buildUpper } from './upper/index.js';
 
 /** Assembles both storeys, the stairs between them and the surroundings. */
-export function createHouse({ officeModel, kitchenModel, livingModel, powderRoomModel, loadTexture }) {
+export function createHouse({ officeModel, kitchenModel, livingModel, powderRoomModel, laundryModel, loadTexture }) {
   const root = new T.Scene(),
     upper = new T.Group(),
     lower = new T.Group(),
@@ -30,6 +30,7 @@ export function createHouse({ officeModel, kitchenModel, livingModel, powderRoom
     kitchenModel,
     livingModel,
     powderRoomModel,
+    laundryModel,
     loadTexture,
     furnishingMaterials: createFurnishingMaterials(),
     overheadMaterials: createOverheadMaterials(),

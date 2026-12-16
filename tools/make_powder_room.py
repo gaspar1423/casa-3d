@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blender_kit import H, cut, cylinder, ellipsoid, lathe, occluders, pipe, span  # noqa: E402
+from blender_kit import H, cut, cylinder, lathe, occluders, pipe, span, trailing_plant  # noqa: E402
 import blender_kit as kit  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "models" / "powder-room.json"
@@ -92,40 +92,23 @@ def dispenser():
 
 
 def pothos():
-    """Pothos in a ceramic pot, its strands trailing over the front and the end of the vanity."""
+    """Pothos trailing over the front and the end of the vanity."""
     x, z = -0.47, BOWL_Z
-    lathe("Pot", x, TOP, z, [(0, 0), (0.063, 0), (0.078, 0.11), (0.081, 0.146), (0.075, 0.146), (0.072, 0.13), (0, 0.13)], "Pot ceramic", segments=40)
-    cylinder("Soil", x, TOP + 0.131, z, 0.072, 0.072, 0.004, "Soil", segments=24)
-    leaf = lambda px, py, pz, yaw, tilt, s=1.0: ellipsoid("Leaf", px, py, pz, 0.03 * s, 0.004, 0.024 * s, "Pothos leaf", turn=(tilt, yaw), segments=8)
-    # A crown of leaves over the pot.
-    for i in range(26):
-        a = i * 2.399
-        r = 0.02 + 0.07 * math.sqrt(i / 26)
-        leaf(x + r * math.cos(a), TOP + 0.15 + 0.05 * (1 - r / 0.09) + 0.015 * (i % 3), z + r * math.sin(a), a, 0.5 * math.cos(i), 0.8 + 0.3 * (i % 2))
-    # Strands: across the top to the edge, then falling. Edges: front at FRONT, end at X + W / 2.
-    strands = [
-        ((x - 0.05, FRONT - 0.01), 0.3),
-        ((x + 0.02, FRONT - 0.01), 0.22),
-        ((x + 0.07, FRONT - 0.01), 0.36),
-        ((X + W / 2 + 0.01, z - 0.04), 0.28),
-        ((X + W / 2 + 0.01, z + 0.05), 0.18),
-    ]
-    for s, ((ex, ez), drop) in enumerate(strands):
-        pts = []
-        for i in range(7):  # over the worktop, sagging onto it
-            t = i / 6
-            pts.append((x + (ex - x) * t, TOP + 0.13 - 0.1 * t * t + 0.008, z + (ez - z) * t))
-        for i in range(1, 9):  # falling, curling slightly outwards
-            t = i / 8
-            out = 0.02 * math.sin(t * 2 + s)
-            dx = out if ez > FRONT else 0.015 * t
-            dz = -0.015 * t if ez <= FRONT else out
-            pts.append((ex + dx, TOP + 0.02 - drop * t, ez + dz))
-        pipe("Stem", pts, 0.0018, "Stem", resolution=1)
-        for i, (px, py, pz) in enumerate(pts[2:], 2):
-            side = 1 if i % 2 else -1
-            yaw = math.atan2(pz - z, px - x) + side * 1.2
-            leaf(px + 0.012 * math.cos(yaw), py - 0.01, pz + 0.012 * math.sin(yaw), yaw, 0.9 * side if i > 7 else 0.3 * side, 0.65 + 0.25 * ((i + s) % 3) / 2)
+    front, end = (0, -1), (1, 0)
+    trailing_plant(
+        x,
+        TOP,
+        z,
+        [(0, 0), (0.063, 0), (0.078, 0.11), (0.081, 0.146), (0.075, 0.146), (0.072, 0.13), (0, 0.13)],
+        0.13,
+        [
+            ((x - 0.05, FRONT - 0.01), 0.3, front),
+            ((x + 0.02, FRONT - 0.01), 0.22, front),
+            ((x + 0.07, FRONT - 0.01), 0.36, front),
+            ((X + W / 2 + 0.01, z - 0.04), 0.28, end),
+            ((X + W / 2 + 0.01, z + 0.05), 0.18, end),
+        ],
+    )
 
 
 def main():
