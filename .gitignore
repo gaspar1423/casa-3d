@@ -4,3 +4,4 @@ decided_furniture_items/
 
 .DS_Store
 node_modules/
+__pycache__/

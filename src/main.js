@@ -21,6 +21,7 @@ async function start() {
   const house = createHouse({
     officeModel: await fetchJson('assets/models/office.json'),
     kitchenModel: await fetchJson('assets/models/kitchen.json'),
+    livingModel: await fetchJson('assets/models/living.json'),
     loadTexture: (url) => textures.load(url, () => view?.refresh()),
   });
   view = new HouseView(byId('stage'), house);

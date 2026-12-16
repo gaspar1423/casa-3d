@@ -1,96 +1,25 @@
 import * as T from 'three';
+import { addBakedModel } from '../shared/bakedModel.js';
 
-/** Dining table, rug, shelving, television and fireplace. */
-export function buildLiving({
-  box,
-  oak,
-  contact,
-  pottery,
-  porcelain,
-  mat,
-  sphere,
-  cylinder,
-  sage,
-  pages,
-  mesh,
-  curtains,
-  windowFill,
-  lamp,
-  dark,
-  gold,
-  finish,
-  cabinet,
-  screen,
-}) {
-  function table(x, z, w, d, h) {
-    box(x, h - 0.035, z, w, 0.07, d, oak);
-    for (const i of [-1, 1])
-      for (const j of [-1, 1]) box(x + i * (w / 2 - 0.09), h / 2, z + j * (d / 2 - 0.09), 0.066, h - 0.06, 0.066, oak);
-  }
-  table(2.7, 5.3, 2.25, 1.04, 0.75);
+/**
+ * Living and dining room. The fireplace, media unit and television, corner
+ * shelves, tables and their styling are modelled in Blender by
+ * tools/make_living.py with baked soft shadows; the rug, curtains and floor
+ * lamp are drawn here.
+ */
+export function buildLiving(floor) {
+  const { box, oak, contact, mat, curtains, windowFill, lamp, dark, gold, finish, cylinder, livingModel } = floor;
+  addBakedModel(livingModel, 'Living', floor, {
+    extras: {
+      Flame: { emissive: 0xff7a1a, emissiveIntensity: 0.75 },
+      Ember: { emissive: 0xff4a0a, emissiveIntensity: 0.7 },
+    },
+    finishes: { Oak: 'joinery' },
+    glossy: ['Screen', 'TV frame', 'Fireplace steel', 'Ceramic', 'Porcelain'],
+  });
   contact(2.7, 0.009, 5.3, 2.7, 1.47);
   contact(2.78, 0.009, 2.46, 2.93, 1.3);
   contact(2.23, 0.022, 8.79, 1.08, 0.76);
-  pottery(
-    2.72,
-    0.752,
-    5.32,
-    [
-      [0, 0],
-      [0.09, 0],
-      [0.16, 0.032],
-      [0.21, 0.088],
-      [0.204, 0.094],
-      [0.15, 0.046],
-      [0.08, 0.011],
-      [0, 0.011],
-    ],
-    porcelain,
-  );
-  const apple = mat(0xa74732),
-    pear = mat(0xa7ad64),
-    orange = mat(0xd89547);
-  for (const [dx, dz, r, m] of [
-    [-0.063, 0, 0.053, apple],
-    [0.047, -0.064, 0.048, orange],
-    [0.058, 0.054, 0.052, pear],
-    [-0.012, 0.075, 0.043, apple],
-  ]) {
-    sphere(2.72 + dx, 0.827, 5.32 + dz, r, r * 0.98, r, m);
-    cylinder(2.72 + dx, 0.827 + r, 5.32 + dz, 0.002, 0.003, 0.013, oak);
-  }
-  pottery(
-    2.27,
-    0.75,
-    5.24,
-    [
-      [0, 0],
-      [0.046, 0],
-      [0.072, 0.065],
-      [0.063, 0.14],
-      [0.028, 0.18],
-      [0.026, 0.215],
-      [0.02, 0.215],
-      [0.019, 0.18],
-    ],
-    porcelain,
-  );
-  for (let i = 0; i < 4; i++) {
-    const x = 2.27 + 0.009 * i,
-      z = 5.24 + (i - 1) * 0.009;
-    const stem = cylinder(x, 1.08, z, 0.002, 0.002, 0.26 + i * 0.022, sage);
-    stem.rotation.z = (i - 1.5) * 0.08;
-    const leaf = sphere(x + (1.5 - i) * 0.008, 1.15 + i * 0.013, z, 0.022, 0.043, 0.009, sage);
-    leaf.rotation.z = (i - 1) * 0.38;
-  }
-  function book(x, y, z, w, d, h, cover, angle) {
-    box(x, y + h / 2, z, w - 0.006, h - 0.006, d - 0.005, pages, angle);
-    for (const level of [y + 0.002, y + h - 0.002]) box(x, level, z, w, 0.004, d, cover, angle);
-  }
-  book(2.12, 0.331, 8.81, 0.25, 0.18, 0.035, sage, 0.09);
-  book(2.13, 0.366, 8.81, 0.21, 0.16, 0.024, porcelain, -0.11);
-  for (let i = 0; i < 9; i++)
-    box(-0.99 + 0.053 * i, 0.95, 9.62, 0.043, 0.31 + (i % 3) * 0.024, 0.19, [sage, oak, porcelain][i % 3]);
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -119,13 +48,4 @@ export function buildLiving({
 
   finish('cloth', rug);
   box(2.55, 0.008, 8.52, 3.0, 0.016, 2.23, rug);
-  table(2.23, 8.79, 0.91, 0.58, 0.33);
-  cabinet(2.62, 10.05, 2.85, 0.38, 0.4, oak);
-  box(2.62, 1.12, 10.24, 1.22, 0.69, 0.043, screen);
-  for (const y of [0.35, 0.77, 1.19, 1.61, 2.03]) {
-    box(-1.5, y, 8.1, 0.28, 0.035, 2.93, oak);
-    box(-0.78, y, 9.64, 1.43, 0.035, 0.28, oak);
-  }
-  cylinder(0.42, 1.96, 9.86, 0.086, 0.086, 1.57, dark);
-  sphere(0.42, 1.05, 9.86, 0.34, 0.28, 0.34, dark);
 }

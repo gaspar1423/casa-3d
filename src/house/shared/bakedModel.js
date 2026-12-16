@@ -6,7 +6,8 @@ function bytes(encoded) {
 
 /**
  * Geometry of one batch of a model made in Blender (see tools/make_kitchen.py).
- * Each vertex stores a 0.2 mm position, a normal and baked occlusion, which
+ * Each vertex stores a 0.2 mm position (relative to the batch's `origin`, if
+ * any), a normal and baked occlusion, which
  * becomes a grey vertex colour. With `projectUv`, faces also get world-space
  * UVs in metres, projected along their main axis, so tiling finishes apply.
  */
@@ -17,9 +18,11 @@ export function bakedGeometry(part, { projectUv = false } = {}) {
   const positions = new Float32Array(count * 3),
     normals = new Int8Array(count * 3),
     colors = new Uint8Array(count * 3);
+  // Newer models store each batch relative to an origin, to reach the whole house.
+  const origin = part.origin ?? [0, 0, 0];
   for (let i = 0; i < count; i++) {
     for (let axis = 0; axis < 3; axis++) {
-      positions[i * 3 + axis] = view.getInt16(i * 10 + axis * 2, true) / 5000;
+      positions[i * 3 + axis] = origin[axis] + view.getInt16(i * 10 + axis * 2, true) / 5000;
       normals[i * 3 + axis] = view.getInt8(i * 10 + 6 + axis);
       colors[i * 3 + axis] = packed[i * 10 + 9];
     }
@@ -41,4 +44,37 @@ export function bakedGeometry(part, { projectUv = false } = {}) {
     geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
   }
   return geo;
+}
+
+/**
+ * Adds every batch of a baked model to the storey, one material per name.
+ * `extras` adds material settings by name, `finishes` registers realistic
+ * finishes, and `glossy` names the materials that reflect the room.
+ */
+export function addBakedModel(model, label, { mat, mesh, finish, reflectiveFinishes }, { extras = {}, finishes = {}, glossy = [] }) {
+  const materials = new Map();
+  for (const part of model) {
+    if (!materials.has(part.name)) {
+      const m = mat(parseInt(part.color, 16), {
+        roughness: part.rough,
+        metalness: part.metal,
+        vertexColors: true,
+        ...extras[part.name],
+      });
+      if (m.map) m.color.setHex(0xffffff);
+      if (finishes[part.name]) finish(finishes[part.name], m);
+      if (glossy.includes(part.name)) reflectiveFinishes.push(m);
+      materials.set(part.name, m);
+    }
+    mesh(bakedGeometry(part, { projectUv: true }), materials.get(part.name), 0, 0, 0).name = `${label} · ${part.name}`;
+  }
+  return materials;
+}
+
+/** A copy of `texture` repeating every 1/`perMetre` metres in world-space UVs. */
+export function tiled(texture, perMetre) {
+  const copy = texture.clone();
+  copy.repeat.set(perMetre, perMetre);
+  copy.needsUpdate = true;
+  return copy;
 }

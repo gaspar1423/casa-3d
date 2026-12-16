@@ -1,7 +1,7 @@
 """Builds the Piso -1 kitchen in Blender, bakes its soft shadows and writes
 assets/models/kitchen.json for src/house/lower/kitchen.js.
 
-Run with Blender 4.2 or later:
+Run with Blender 4.2 or later (helpers in tools/blender_kit.py):
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/make_kitchen.py
 
 Sizes and positions follow the model, which decides what exists and where; the
@@ -10,22 +10,17 @@ kitchen photo only sets the style. Coordinates below are the page's
 back-left corner. Only ambient occlusion is baked, not light colour, so the
 page's daylight and evening lighting still apply.
 """
-import base64
-import json
 import math
-import struct
+import sys
 from pathlib import Path
 
-import addon_utils
-import bmesh
-import bpy
-from mathutils import Matrix, Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blender_kit import H, Matrix, Vector, bmesh, box, bpy, cut, cylinder, ellipsoid, finish_object, lathe, occluders, pipe, span, to_blender  # noqa: E402
+import blender_kit as kit  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "models" / "kitchen.json"
-H = 2.7432  # Ceiling height (src/house/constants.js).
 TOP = 0.928  # Sink-run worktop surface.
 ISLAND_TOP = 0.9475
-DENSITY = 0.05  # Largest spacing between vertices on big faces, for smooth baked shadow.
 
 # Name: (sRGB colour, roughness, metalness). kitchen.js styles each by name.
 MATERIALS = {
@@ -48,141 +43,6 @@ MATERIALS = {
     "Olive oil": ("b9a64e", 0.12, 0),
     "Black cap": ("1f1f1f", 0.5, 0),
 }
-
-
-# ---------------------------------------------------------------- helpers
-def to_blender(x, y, z):
-    return Vector((x, -z, y))
-
-
-def material(name):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    return m
-
-
-def finish_object(bm, name, mat, smooth=True, density=DENSITY, rotation=None, pivot=None):
-    """Turns a bmesh into an object, adds vertices on big faces for the bake."""
-    if density:
-        verts = [v.co for v in bm.verts]
-        for axis in range(3):
-            lo = min(v[axis] for v in verts)
-            hi = max(v[axis] for v in verts)
-            cuts = int((hi - lo) / density)
-            for i in range(1, cuts + 1):
-                co = Vector((0, 0, 0))
-                co[axis] = lo + (hi - lo) * i / (cuts + 1)
-                no = Vector((0, 0, 0))
-                no[axis] = 1
-                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    obj = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(obj)
-    me.materials.append(material(mat))
-    if smooth:
-        me.shade_smooth()
-        me.set_sharp_from_angle(angle=math.radians(40))
-    if rotation is not None:
-        # Rotate about `pivot` (page coordinates) around the page's x axis.
-        p = to_blender(*pivot)
-        obj.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(rotation, 4, "X") @ Matrix.Translation(-p)
-    return obj
-
-
-def box(name, x, y, z, w, h, d, mat, bevel=0.0, density=DENSITY, **kw):
-    """A box centred on (x, y, z) in page coordinates, w along x, h along y, d along z."""
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1)
-    c = to_blender(x, y, z)
-    for v in bm.verts:
-        v.co = Vector((v.co.x * w, v.co.y * d, v.co.z * h)) + c
-    if bevel:
-        edges = [e for e in bm.edges if e.calc_face_angle(0) > 0.5]
-        bmesh.ops.bevel(bm, geom=edges, offset=min(bevel, w / 2.2, h / 2.2, d / 2.2), segments=3, affect="EDGES", profile=0.5)
-    return finish_object(bm, name, mat, density=density, **kw)
-
-
-def span(name, x0, x1, y0, y1, z0, z1, mat, **kw):
-    """A box between two corners, page coordinates."""
-    return box(name, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, mat, **kw)
-
-
-def cylinder(name, x, y, z, r_top, r_bottom, h, mat, axis="y", segments=24, bevel=0.0):
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=r_bottom, radius2=r_top, depth=h)
-    if bevel:
-        edges = [e for e in bm.edges if e.calc_face_angle(0) > 1.0]
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=2, affect="EDGES", profile=0.5)
-    turn = {"y": Matrix(), "x": Matrix.Rotation(math.pi / 2, 4, "Y"), "z": Matrix.Rotation(math.pi / 2, 4, "X")}[axis]
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(to_blender(x, y, z)) @ turn, verts=bm.verts)
-    return finish_object(bm, name, mat, density=0)
-
-
-def lathe(name, x, y, z, profile, mat, segments=40):
-    """Spins (radius, height) points around a vertical axis."""
-    bm = bmesh.new()
-    prev = None
-    for r, h in profile:
-        v = bm.verts.new((r, 0, h))
-        if prev:
-            bm.edges.new((prev, v))
-        prev = v
-    bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1), angle=math.tau, steps=segments, use_merge=True)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.translate(bm, vec=to_blender(x, y, z), verts=bm.verts)
-    return finish_object(bm, name, mat, density=0)
-
-
-def ellipsoid(name, x, y, z, rx, ry, rz, mat, turn=(0, 0, 0), segments=16):
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=segments * 5 // 8, radius=1)
-    m = Matrix.Translation(to_blender(x, y, z)) @ Matrix.Rotation(turn[1], 4, "Z") @ Matrix.Rotation(turn[0], 4, "X")
-    m = m @ Matrix.Diagonal((rx, rz, ry, 1))
-    bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
-    return finish_object(bm, name, mat, density=0)
-
-
-def pipe(name, points, radius, mat):
-    """A round tube along page-coordinate points."""
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 4
-    curve.use_fill_caps = True
-    spline = curve.splines.new("POLY")
-    spline.points.add(len(points) - 1)
-    for p, co in zip(spline.points, points):
-        p.co = (*to_blender(*co), 1)
-    obj = bpy.data.objects.new(name, curve)
-    bpy.context.scene.collection.objects.link(obj)
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
-    bpy.data.objects.remove(obj)
-    mesh_obj = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(mesh_obj)
-    me.materials.clear()
-    me.materials.append(material(mat))
-    me.shade_smooth()
-    return mesh_obj
-
-
-def cut(target, cutter):
-    """Boolean difference, applied, then the cutter is removed."""
-    mod = target.modifiers.new("cut", "BOOLEAN")
-    mod.operation = "DIFFERENCE"
-    mod.object = cutter
-    mod.solver = "EXACT"
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(target.evaluated_get(dg))
-    target.modifiers.clear()
-    old = target.data
-    target.data = me
-    bpy.data.meshes.remove(old)
-    bpy.data.objects.remove(cutter)
-    me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(40))
 
 
 # ---------------------------------------------------------------- kitchen
@@ -353,103 +213,8 @@ def styling():
         ellipsoid("Lemon", 3.38 + dx, y, 0.25 + dz, 0.042, 0.035, 0.035, "Lemon", turn=(0, tz))
 
 
-def occluders():
-    """Room surfaces that shade the kitchen during the bake but are not exported.
-
-    No ceiling: the dollhouse view hides it, and the tops of the tall units must
-    then look lit rather than black.
-    """
-    hide = []
-    for args in (
-        (-1, 5.4, -0.01, 0, -0.5, 7),  # floor
-        (-0.5, 4.145, 0, H, -0.2, 0),  # back wall up to the office doorway
-        (5.095, 5.4, 0, H, -0.2, 0),
-        (-0.2, 0, 0, H, 0, 3.68),  # side wall
-    ):
-        x0, x1, y0, y1, z0, z1 = args
-        hide.append(span("occluder", x0, x1, y0, y1, z0, z1, "Reveal", density=0.25, smooth=False))
-    return hide
-
-
-# ---------------------------------------------------------------- bake and export
-def bake(exclude):
-    addon_utils.enable("cycles", default_set=True)
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 2048
-    scene.cycles.use_adaptive_sampling = False
-    scene.world.light_settings.distance = 0.6
-    scene.render.bake.target = "VERTEX_COLORS"
-    targets = [o for o in scene.objects if o.type == "MESH" and o not in exclude]
-    for o in scene.objects:
-        o.select_set(o in targets)
-    for o in targets:
-        attr = o.data.color_attributes.new("AO", "BYTE_COLOR", "CORNER")
-        o.data.color_attributes.active_color = attr
-    bpy.context.view_layer.objects.active = targets[0]
-    bpy.ops.object.bake(type="AO")
-    return targets
-
-
-def export(objects):
-    parts = {}
-    for obj in objects:
-        me = obj.data
-        me.calc_loop_triangles()
-        mw = obj.matrix_world
-        rot = mw.to_3x3().normalized()
-        ao = me.color_attributes["AO"].data
-        normals = me.corner_normals
-        name = me.materials[0].name
-        part = parts.setdefault(name, {"index": {}, "verts": [], "tris": []})
-        for tri in me.loop_triangles:
-            # Faces in full shadow are hidden (against a wall, the floor or behind a
-            # door). Tops always stay: the dollhouse view looks down on them.
-            if tri.normal.z < 0.5 and max(ao[loop].color[0] for loop in tri.loops) < 0.004:
-                continue
-            ids = []
-            for loop in tri.loops:
-                co = mw @ me.vertices[me.loops[loop].vertex_index].co
-                no = (rot @ normals[loop].vector).normalized()
-                # Page coordinates: (x, z, -y) from Blender's z-up axes.
-                p = tuple(max(-32767, min(32767, round(c * 5000))) for c in (co.x, co.z, -co.y))
-                n = tuple(max(-127, min(127, round(c * 127))) for c in (no.x, no.z, -no.y))
-                shade = round(255 * max(0.0, min(1.0, ao[loop].color[0])))
-                key = p + n + (shade,)
-                if key not in part["index"]:
-                    part["index"][key] = len(part["verts"])
-                    part["verts"].append(key)
-                ids.append(part["index"][key])
-            part["tris"].append(ids)
-    model = []
-    for name, part in parts.items():
-        color, rough, metal = MATERIALS[name]
-        # Uint16 indices: split any batch past 65 536 vertices.
-        tris = part["tris"]
-        while tris:
-            local, verts, out, rest = {}, [], [], []
-            for t in tris:
-                new = [i for i in t if i not in local]
-                if len(verts) + len(new) > 65535:
-                    rest.append(t)
-                    continue
-                for i in new:
-                    local[i] = len(verts)
-                    verts.append(part["verts"][i])
-                out.extend(local[i] for i in t)
-            v = b"".join(struct.pack("<hhhbbbB", *k) for k in verts)
-            i = struct.pack(f"<{len(out)}H", *out)
-            model.append({"name": name, "color": color, "metal": metal, "rough": rough, "v": base64.b64encode(v).decode(), "i": base64.b64encode(i).decode()})
-            tris = rest
-    OUT.write_text(json.dumps(model, separators=(",", ":")))
-    count = sum(len(p["verts"]) for p in parts.values())
-    print(f"Wrote {OUT} · {count} vertices · {OUT.stat().st_size / 1e6:.2f} MB")
-
-
 def main():
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
+    kit.reset()
     # Sink run along the back wall and its worktop with an undermount bowl.
     base_run("Sink run", 2.2, 0.3, 3.03, 0.6, 5)
     worktop("Sink worktop", 0.67, 3.73, 0.88, TOP, -0.01, 0.63, sink=(2.06, 0.31, 0.52, 0.36))
@@ -463,9 +228,15 @@ def main():
     tall_cupboard()
     wall_units()
     styling()
-    hidden = occluders()
-    objects = bake(hidden)
-    export(objects)
+    hidden = occluders(
+        (
+            (-1, 5.4, -0.01, 0, -0.5, 7),  # floor
+            (-0.5, 4.145, 0, H, -0.2, 0),  # back wall up to the office doorway
+            (5.095, 5.4, 0, H, -0.2, 0),
+            (-0.2, 0, 0, H, 0, 3.68),  # side wall
+        )
+    )
+    kit.export(kit.bake(hidden), OUT, MATERIALS)
 
 
 main()
