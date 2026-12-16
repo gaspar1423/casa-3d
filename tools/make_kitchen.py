@@ -354,11 +354,14 @@ def styling():
 
 
 def occluders():
-    """Room surfaces that shade the kitchen during the bake but are not exported."""
+    """Room surfaces that shade the kitchen during the bake but are not exported.
+
+    No ceiling: the dollhouse view hides it, and the tops of the tall units must
+    then look lit rather than black.
+    """
     hide = []
     for args in (
         (-1, 5.4, -0.01, 0, -0.5, 7),  # floor
-        (-1, 5.4, H, H + 0.01, -0.5, 7),  # ceiling
         (-0.5, 4.145, 0, H, -0.2, 0),  # back wall up to the office doorway
         (5.095, 5.4, 0, H, -0.2, 0),
         (-0.2, 0, 0, H, 0, 3.68),  # side wall
@@ -401,8 +404,9 @@ def export(objects):
         name = me.materials[0].name
         part = parts.setdefault(name, {"index": {}, "verts": [], "tris": []})
         for tri in me.loop_triangles:
-            # Faces in full shadow are hidden (against a wall, the floor or behind a door).
-            if max(ao[loop].color[0] for loop in tri.loops) < 0.004:
+            # Faces in full shadow are hidden (against a wall, the floor or behind a
+            # door). Tops always stay: the dollhouse view looks down on them.
+            if tri.normal.z < 0.5 and max(ao[loop].color[0] for loop in tri.loops) < 0.004:
                 continue
             ids = []
             for loop in tri.loops:
