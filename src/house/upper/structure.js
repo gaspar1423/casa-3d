@@ -26,6 +26,7 @@ import {
   ex,
   m,
   bath2End,
+  bath1Start,
   bath1End,
   niche,
   tubEnd,
@@ -176,7 +177,11 @@ export function buildStructure({
   // Right facade and suite return.
   wall(4 + ex / 2, -0.1, 4 + ex / 2, 11.1, [win(0.7, 2.1, 2.1, 0), win(4.45, 2.1, 2.1, 0), win(8.2, 2.1, 2.1, 0)], ex);
   wall(-0.075, -0.11, 4.22, -0.11, [], ex);
-  wall(L - 0.075, 1.95 - 5.23 / 2.75 - ex / 2, -0.075, 1.95 - 5.23 / 2.75 - ex / 2, [win(0.15, 0.6, 0.9, 1.2)], ex);
+  // Bath 1's inner face sits 48 mm further in than the bedroom's. Its front wall is
+  // thickened outwards to keep the facade flush, and runs on to the hall wall.
+  const facade = -0.11 - ex / 2,
+    bathFront = bath1Start - facade;
+  wall(C, facade + bathFront / 2, -0.075, facade + bathFront / 2, [win(0.225, 0.6, 0.9, 1.2)], bathFront);
   wall(
     L - 0.075,
     0,
@@ -218,7 +223,16 @@ export function buildStructure({
   wall(-m, bedLeftEnd, 2.91, bedStepEnd, [], ex);
   wall(2.91, bedStepEnd, 2.91, 11.11, [], ex);
   wall(2.8, 11.11, 4.22, 11.11, [], ex);
-  wall(hallWest, hallFacadeZ, hallEast, hallFacadeZ, [win(hallEast - hallWest - 2.7, 2.4, 0.9, 1.2)], ex);
+  // The hall's front wall too: kept on its inner face, thickened out to the facade.
+  const hallFront = hallFacadeZ + ex / 2 - facade;
+  wall(
+    hallWest,
+    facade + hallFront / 2,
+    hallEast,
+    facade + hallFront / 2,
+    [win(hallEast - hallWest - 2.7, 2.4, 0.9, 1.2)],
+    hallFront,
+  );
   if (hallTop < 0) slab(rect(P, hallTop, 1.2, -hallTop), wood);
   wall(hallLeft - 0.125, hallTop, hallLeft - 0.125, garageNear - 0.075, [door(0.16, 1.05, -1, 2.12, oak)], 0.25);
   wall(garageLeft - 0.11, garageNear - 0.075, hallReturn + 0.125, garageNear - 0.075);
