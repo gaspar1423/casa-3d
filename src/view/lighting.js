@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { pool } from '../house/constants.js';
 
-const DAY = { background: 0xeae8e1, sky: 0xfff8ec, skyLevel: 0.5, sun: 1.03, exposure: 1.05 };
-const EVENING = { background: 0x444953, sky: 0xb9c9e3, skyLevel: 0.29, sun: 0.09, exposure: 1.12 };
+const DAY = { background: 0xeae8e1, sky: 0xfff8ec, skyLevel: 0.42, sun: 1.25, exposure: 1.05, shadow: 0.3 };
+const EVENING = { background: 0x444953, sky: 0xb9c9e3, skyLevel: 0.29, sun: 0.09, exposure: 1.12, shadow: 0 };
 
 /** Sky, sun and ground around the house. */
 export function createSurroundings(root) {
@@ -14,6 +14,9 @@ export function createSurroundings(root) {
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22 });
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.02;
+  // Soft-edged, like a large low sun (VSM shadows, see HouseView).
+  sun.shadow.radius = 7;
+  sun.shadow.bias = -0.0004;
 
   const outline = new T.Shape();
   outline.moveTo(-80, -80);
@@ -28,25 +31,41 @@ export function createSurroundings(root) {
   poolCut.lineTo(pool.x, -pool.z - pool.d);
   poolCut.closePath();
   outline.holes.push(poolCut);
-  const ground = new T.Mesh(
-    new T.ShapeGeometry(outline),
-    new T.MeshStandardMaterial({ color: 0xb8bbb2, roughness: 1 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.15;
-  ground.receiveShadow = true;
+  // A seamless backdrop: the ground is unlit in the background's own colour, so it has no
+  // horizon, and only the shadows on it show. The canvas clears to the background colour
+  // as it is, while materials are encoded to sRGB, hence the conversion.
+  const backdrop = new T.MeshBasicMaterial({ toneMapped: false }),
+    shade = new T.ShadowMaterial({ color: 0x4a463f, opacity: DAY.shadow });
+  const plane = (geometry, material, y) => {
+    const mesh = new T.Mesh(geometry, material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = y;
+    return mesh;
+  };
+  const outlineGeometry = new T.ShapeGeometry(outline),
+    ground = plane(outlineGeometry, backdrop, -0.15),
+    shadows = plane(outlineGeometry, shade, -0.148);
+  shadows.receiveShadow = true;
   // Closes the pool opening while Piso -1 is hidden.
-  const groundCover = new T.Mesh(new T.PlaneGeometry(pool.w, pool.d), ground.material);
-  groundCover.rotation.x = -Math.PI / 2;
-  groundCover.position.set(pool.x + pool.w / 2, -0.15, pool.z + pool.d / 2);
+  const groundCover = new T.Group();
+  groundCover.add(plane(new T.PlaneGeometry(pool.w, pool.d), backdrop, -0.15));
+  groundCover.add(plane(new T.PlaneGeometry(pool.w, pool.d), shade, -0.148));
+  groundCover.children[1].receiveShadow = true;
+  groundCover.position.set(pool.x + pool.w / 2, 0, pool.z + pool.d / 2);
   groundCover.visible = false;
-  root.add(sky, sun, ground, groundCover);
+  root.add(sky, sun, ground, shadows, groundCover);
+  const setBackground = (hex) => {
+    root.background.setHex(hex);
+    backdrop.color.setHex(hex).convertSRGBToLinear();
+  };
+  setBackground(DAY.background);
 
   return {
     groundCover,
     setEvening(evening, renderer) {
       const look = evening ? EVENING : DAY;
-      root.background.setHex(look.background);
+      setBackground(look.background);
+      shade.opacity = look.shadow;
       sky.color.setHex(look.sky);
       sky.intensity = look.skyLevel;
       sun.intensity = look.sun;

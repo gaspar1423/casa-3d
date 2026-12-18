@@ -24,7 +24,7 @@ export class HouseView {
     if (reflections) house.finishes.setEnvironment(reflections, house.root);
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = T.VSMShadowMap;
     renderer.shadowMap.autoUpdate = false;
     stage.appendChild(renderer.domElement);
     this.resolution = new AdaptiveResolution(renderer);
