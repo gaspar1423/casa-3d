@@ -24,6 +24,7 @@ async function start() {
     livingModel: await fetchJson('assets/models/living.json'),
     powderRoomModel: await fetchJson('assets/models/powder-room.json'),
     laundryModel: await fetchJson('assets/models/laundry.json'),
+    hallModel: await fetchJson('assets/models/hall.json'),
     loadTexture: (url) => textures.load(url, () => view?.refresh()),
   });
   view = new HouseView(byId('stage'), house);

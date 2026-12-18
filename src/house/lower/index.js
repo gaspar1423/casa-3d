@@ -3,7 +3,6 @@ import { createFurnishings } from '../shared/Furnishings.js';
 import { Overhead } from '../shared/Overhead.js';
 import { buildCeiling } from './ceiling.js';
 import { createCabinetry } from './cabinetry.js';
-import { createDecor } from './decor.js';
 import { FloorLight } from './FloorLight.js';
 import { buildGarden } from './garden.js';
 import { buildHall } from './hall.js';
@@ -49,6 +48,7 @@ export function buildLower(scene, services) {
     livingModel,
     powderRoomModel,
     laundryModel,
+    hallModel,
     loadTexture,
     upholstery,
   } = services;
@@ -72,6 +72,7 @@ export function buildLower(scene, services) {
     livingModel,
     powderRoomModel,
     laundryModel,
+    hallModel,
     loadTexture,
     upholstery,
     floorLight,
@@ -81,7 +82,7 @@ export function buildLower(scene, services) {
     lampLights: lamps.lights,
     label: (...args) => addLabel(scene, ...args),
   };
-  Object.assign(floor, createWallBuilder(floor), createCabinetry(floor), createDecor(floor));
+  Object.assign(floor, createWallBuilder(floor), createCabinetry(floor));
   for (const build of ROOMS) build(floor);
   const overhead = new Overhead(scene, overheadMaterials, lamps);
   buildCeiling(overhead);

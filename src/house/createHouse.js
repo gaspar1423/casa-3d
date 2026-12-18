@@ -12,7 +12,15 @@ import { buildUpper } from './upper/index.js';
 import { toPiso1 } from './upper/layout.js';
 
 /** Assembles both storeys, the stairs between them and the surroundings. */
-export function createHouse({ officeModel, kitchenModel, livingModel, powderRoomModel, laundryModel, loadTexture }) {
+export function createHouse({
+  officeModel,
+  kitchenModel,
+  livingModel,
+  powderRoomModel,
+  laundryModel,
+  hallModel,
+  loadTexture,
+}) {
   const root = new T.Scene(),
     upper = new T.Group(),
     lower = new T.Group(),
@@ -32,6 +40,7 @@ export function createHouse({ officeModel, kitchenModel, livingModel, powderRoom
     livingModel,
     powderRoomModel,
     laundryModel,
+    hallModel,
     loadTexture,
     furnishingMaterials: createFurnishingMaterials(),
     overheadMaterials: createOverheadMaterials(),
