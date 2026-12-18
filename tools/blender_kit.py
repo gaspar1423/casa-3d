@@ -143,17 +143,18 @@ def pipe(name, points, radius, mat, resolution=4, closed=False):
     return mesh_obj
 
 
-def trailing_plant(x, y, z, pot, rim, strands):
+def trailing_plant(x, y, z, pot, rim, strands, leaf_size=1.0):
     """A pothos in a ceramic pot standing on a surface at height y.
 
-    `pot` is the pot's lathe profile and `rim` the soil height above y. Each
+    `pot` is the pot's lathe profile and `rim` the soil height above y, and
+    `leaf_size` scales the leaves. Each
     strand is ((ex, ez), drop, (ox, oz)): it crosses the surface to the edge
     point, then falls `drop` metres, drifting outwards along (ox, oz).
     """
     lathe("Pot", x, y, z, pot, "Pot ceramic", segments=40)
     radius = max(r for r, _ in pot)
     cylinder("Soil", x, y + rim + 0.001, z, radius * 0.88, radius * 0.88, 0.004, "Soil", segments=24)
-    leaf = lambda px, py, pz, yaw, tilt, s=1.0: ellipsoid("Leaf", px, py, pz, 0.03 * s, 0.004, 0.024 * s, "Pothos leaf", turn=(tilt, yaw), segments=8)
+    leaf = lambda px, py, pz, yaw, tilt, s=1.0: ellipsoid("Leaf", px, py, pz, 0.03 * s * leaf_size, 0.004, 0.024 * s * leaf_size, "Pothos leaf", turn=(tilt, yaw), segments=8)
     # A crown of leaves over the pot.
     for i in range(26):
         a = i * 2.399
@@ -173,6 +174,34 @@ def trailing_plant(x, y, z, pot, rim, strands):
             side = 1 if i % 2 else -1
             yaw = math.atan2(pz - z, px - x) + side * 1.2
             leaf(px + 0.012 * math.cos(yaw), py - 0.01, pz + 0.012 * math.sin(yaw), yaw, 0.9 * side if i > 7 else 0.3 * side, 0.65 + 0.25 * ((i + s) % 3) / 2)
+
+
+def basket(x, y, z, w, d, h, name="Basket"):
+    """Woven wicker basket: round weavers over a dark inner wall, stakes between."""
+    span(name, x - w / 2 + 0.006, x + w / 2 - 0.006, y, y + 0.008, z - d / 2 + 0.006, z + d / 2 - 0.006, "Wicker dark", density=0)
+    t = 0.004  # The inner wall, seen between the weavers.
+    for sx in (-1, 1):
+        span("Basket wall", x + sx * (w / 2 - 0.012) - t / 2, x + sx * (w / 2 - 0.012) + t / 2, y, y + h - 0.004, z - d / 2 + 0.012, z + d / 2 - 0.012, "Wicker dark", density=0)
+    for sz in (-1, 1):
+        span("Basket wall", x - w / 2 + 0.012, x + w / 2 - 0.012, y, y + h - 0.004, z + sz * (d / 2 - 0.012) - t / 2, z + sz * (d / 2 - 0.012) + t / 2, "Wicker dark", density=0)
+    rows = int((h - 0.012) / 0.0125)
+    for j in range(rows):
+        yy = y + 0.012 + j * 0.0125
+        for sx in (-1, 1):
+            cylinder("Weaver", x + sx * (w / 2 - 0.006), yy, z, 0.0068, 0.0068, d - 0.012, "Wicker", axis="z", segments=8)
+        for sz in (-1, 1):
+            cylinder("Weaver", x, yy, z + sz * (d / 2 - 0.006), 0.0068, 0.0068, w - 0.012, "Wicker", axis="x", segments=8)
+    # Upright stakes the weavers wrap round, standing just proud of them.
+    for i in range(int(w / 0.032) + 1):
+        sx = x - w / 2 + 0.012 + i * (w - 0.024) / int(w / 0.032)
+        for sz in (-1, 1):
+            cylinder("Stake", sx, y + h / 2, z + sz * (d / 2 + 0.0005), 0.0032, 0.0032, h - 0.006, "Wicker dark", segments=6)
+    for i in range(int(d / 0.032) + 1):
+        sz = z - d / 2 + 0.012 + i * (d - 0.024) / int(d / 0.032)
+        for sx in (-1, 1):
+            cylinder("Stake", x + sx * (w / 2 + 0.0005), y + h / 2, sz, 0.0032, 0.0032, h - 0.006, "Wicker dark", segments=6)
+    rim = [(x - w / 2 + 0.004, y + h, z - d / 2 + 0.004), (x + w / 2 - 0.004, y + h, z - d / 2 + 0.004), (x + w / 2 - 0.004, y + h, z + d / 2 - 0.004), (x - w / 2 + 0.004, y + h, z + d / 2 - 0.004)]
+    pipe("Basket rim", rim, 0.008, "Wicker", closed=True)
 
 
 def cut(target, cutter, transfer_materials=False):

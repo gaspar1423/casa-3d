@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blender_kit import H, cut, cylinder, ellipsoid, lathe, occluders, pipe, span, trailing_plant  # noqa: E402
+from blender_kit import H, basket, cut, cylinder, ellipsoid, lathe, occluders, pipe, span, trailing_plant  # noqa: E402
 import blender_kit as kit  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "models" / "laundry.json"
@@ -113,34 +113,6 @@ def sink_unit(x=-1.12):
     pipe("Tap neck", [(x, WORKTOP + 0.01, tz)] + arc + [(x, 1.06, tz + 2 * r)], 0.0145, "Brushed brass")
     cylinder("Tap aerator", x, 1.058, tz + 2 * r, 0.016, 0.016, 0.012, "Brushed brass", segments=20)
     pipe("Tap lever", [(x + 0.014, 0.95, tz), (x + 0.07, 0.955, tz)], 0.006, "Brushed brass")
-
-
-def basket(x, y, z, w, d, h, name="Basket"):
-    """Woven wicker basket: round weavers over a dark inner wall, stakes between."""
-    span(name, x - w / 2 + 0.006, x + w / 2 - 0.006, y, y + 0.008, z - d / 2 + 0.006, z + d / 2 - 0.006, "Wicker dark", density=0)
-    t = 0.004  # The inner wall, seen between the weavers.
-    for sx in (-1, 1):
-        span("Basket wall", x + sx * (w / 2 - 0.012) - t / 2, x + sx * (w / 2 - 0.012) + t / 2, y, y + h - 0.004, z - d / 2 + 0.012, z + d / 2 - 0.012, "Wicker dark", density=0)
-    for sz in (-1, 1):
-        span("Basket wall", x - w / 2 + 0.012, x + w / 2 - 0.012, y, y + h - 0.004, z + sz * (d / 2 - 0.012) - t / 2, z + sz * (d / 2 - 0.012) + t / 2, "Wicker dark", density=0)
-    rows = int((h - 0.012) / 0.0125)
-    for j in range(rows):
-        yy = y + 0.012 + j * 0.0125
-        for sx in (-1, 1):
-            cylinder("Weaver", x + sx * (w / 2 - 0.006), yy, z, 0.0068, 0.0068, d - 0.012, "Wicker", axis="z", segments=8)
-        for sz in (-1, 1):
-            cylinder("Weaver", x, yy, z + sz * (d / 2 - 0.006), 0.0068, 0.0068, w - 0.012, "Wicker", axis="x", segments=8)
-    # Upright stakes the weavers wrap round, standing just proud of them.
-    for i in range(int(w / 0.032) + 1):
-        sx = x - w / 2 + 0.012 + i * (w - 0.024) / int(w / 0.032)
-        for sz in (-1, 1):
-            cylinder("Stake", sx, y + h / 2, z + sz * (d / 2 + 0.0005), 0.0032, 0.0032, h - 0.006, "Wicker dark", segments=6)
-    for i in range(int(d / 0.032) + 1):
-        sz = z - d / 2 + 0.012 + i * (d - 0.024) / int(d / 0.032)
-        for sx in (-1, 1):
-            cylinder("Stake", x + sx * (w / 2 + 0.0005), y + h / 2, sz, 0.0032, 0.0032, h - 0.006, "Wicker dark", segments=6)
-    rim = [(x - w / 2 + 0.004, y + h, z - d / 2 + 0.004), (x + w / 2 - 0.004, y + h, z - d / 2 + 0.004), (x + w / 2 - 0.004, y + h, z + d / 2 - 0.004), (x - w / 2 + 0.004, y + h, z + d / 2 - 0.004)]
-    pipe("Basket rim", rim, 0.008, "Wicker", closed=True)
 
 
 def counter():
