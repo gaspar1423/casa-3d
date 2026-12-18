@@ -9,6 +9,7 @@ import { buildLower } from './lower/index.js';
 import { createFurnishingMaterials } from './shared/Furnishings.js';
 import { createOverheadMaterials } from './shared/Overhead.js';
 import { buildUpper } from './upper/index.js';
+import { toPiso1 } from './upper/layout.js';
 
 /** Assembles both storeys, the stairs between them and the surroundings. */
 export function createHouse({ officeModel, kitchenModel, livingModel, powderRoomModel, laundryModel, loadTexture }) {
@@ -45,6 +46,9 @@ export function createHouse({ officeModel, kitchenModel, livingModel, powderRoom
     top = buildUpper(upper, services);
   if (Math.abs(top.width - bottom.width) > 1e-8) throw Error('Stairwell width mismatch');
   upper.position.set(bottom.x - top.x, rise, bottom.z - top.z);
+  // The rear walls of both floors are aligned through this same offset.
+  if (Math.hypot(upper.position.x - toPiso1[0], upper.position.z - toPiso1[1]) > 1e-9)
+    throw Error('Floor offset mismatch');
   const exteriorStair = buildExterior({ root, upper, lower, top, bottom, concrete: services.concrete });
   buildRoof({ root, upper });
 

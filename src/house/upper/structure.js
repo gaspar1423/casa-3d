@@ -1,4 +1,4 @@
-import { rect, H } from '../constants.js';
+import { rect, H, rise } from '../constants.js';
 import {
   L,
   midEnd,
@@ -31,6 +31,11 @@ import {
   niche,
   tubEnd,
   vanityLeft,
+  bathRear,
+  suiteRear,
+  closetArea,
+  suiteArea,
+  bathSlope,
   rearOffset,
   hallWest,
   hallFacadeZ,
@@ -116,7 +121,7 @@ export function buildStructure({
     wood,
     16.7,
   );
-  const closetArea = measuredSlab(
+  measuredSlab(
     [
       [S, suiteZ],
       [C, suiteZ],
@@ -124,10 +129,27 @@ export function buildStructure({
       [S, closetLeftEnd],
     ],
     wood,
-    6.55,
+    closetArea,
+  );
+  // Wall-coloured infill under the closet's rear wall, down to the cap of the Piso -1 wall
+  // below, so no gap shows between the floors.
+  const closetRun = Math.hypot(C - S + 2 * m, closetRightEnd - closetLeftEnd),
+    closetOut = [(-(closetRightEnd - closetLeftEnd) / closetRun) * (ex / 2), ((C - S + 2 * m) / closetRun) * (ex / 2)];
+  slab(
+    [
+      [S - m, closetLeftEnd],
+      [C + m, closetRightEnd],
+      [C + m + closetOut[0], closetRightEnd + closetOut[1]],
+      [S - m + closetOut[0], closetLeftEnd + closetOut[1]],
+    ],
+    plaster,
+    0,
+    rise - H - 0.028,
+    plaster,
   );
   const entryArea = measuredSlab(rect(C, suiteZ, 3.05, 3.65 / 3.05), wood, 3.65);
-  if (Math.abs(bedArea + entryArea + closetArea - 26.9) > 1e-6) throw Error('Suite area mismatch');
+  // The closet's area follows its rear wall; the bedroom and entry keep the plan's.
+  if (Math.abs(bedArea + entryArea + closetArea - suiteArea) > 1e-6) throw Error('Suite area mismatch');
   measuredSlab(bathOutline, wood, 4.38);
   // Shallow recess on the bedroom side of the partition, as drawn on the plan.
   slab(
@@ -160,8 +182,8 @@ export function buildStructure({
   tag('Bath 1', 5.23, -1.6, 1);
   tag('Bedroom 2', 19.58, 2, 5.9);
   tag('Bath 2', 3.87, -1.7, 6.3);
-  tag('Suite', 26.9, 2, 9.7);
-  tag('Closet', 6.55, -4.3, 9);
+  tag('Suite', suiteArea, 2, 9.7);
+  tag('Closet', closetArea, -4.3, 9);
   tag('Bath 3', 4.38, -1.4, 9.7);
   // Continuous balcony: the DWG marks 16.20 m² clear between the two end returns.
   const balconyX = 4 + ex,
@@ -211,16 +233,13 @@ export function buildStructure({
   wall(S - m, closetLeftEnd, C + m, closetRightEnd, [], ex);
   wall(C + m, tubEnd + ex / 2, vanityLeft - ex / 2, tubEnd + ex / 2, [], ex);
   wall(vanityLeft - ex / 2, tubEnd, vanityLeft - ex / 2, vanityBack(vanityLeft - ex / 2) + ex / 2, [], ex);
-  wall(
-    vanityLeft - ex,
-    vanityBack(vanityLeft - ex) + rearOffset,
-    bathRight + t,
-    vanityBack(bathRight + t) + rearOffset,
-    [],
-    ex,
-  );
-  wall(bathRight + t, vanityBack(bathRight + t) + rearOffset, -m, bedLeftEnd, [], ex);
-  wall(-m, bedLeftEnd, 2.91, bedStepEnd, [], ex);
+  wall(...bathRear[0], ...bathRear[1], [], ex);
+  // Solid behind the tub out to the bath's rear line, flush with the Piso -1 wall below.
+  const fill = 0.3,
+    fillLine = (x) => vanityBack(x) + 2 * rearOffset - (fill / 2) * Math.hypot(1, bathSlope);
+  if (fillLine(C + m) - (fill / 2) * Math.hypot(1, bathSlope) < tubEnd) throw Error('Tub wall fill enters the bath');
+  wall(C + m, fillLine(C + m), vanityLeft - ex, fillLine(vanityLeft - ex), [], fill);
+  suiteRear.slice(1).forEach(([x, z], i) => wall(...suiteRear[i], x, z, [], ex));
   wall(2.91, bedStepEnd, 2.91, 11.11, [], ex);
   wall(2.8, 11.11, 4.22, 11.11, [], ex);
   // The hall's front wall too: kept on its inner face, thickened out to the facade.
@@ -253,13 +272,16 @@ export function buildStructure({
     ex,
   );
   // Offset the rear masonry outward, keeping the dimensioned diagonal on the interior face.
+  // It is thickened to meet the closet's rear face, which stands further out.
+  const closetFace = [S - m + closetOut[0], closetLeftEnd + closetOut[1]],
+    rearDepth = (closetFace[0] - G) * normalX + (closetFace[1] - garageRightEnd) * normalZ;
   wall(
-    garageLeft + (normalX * ex) / 2 - 0.11,
-    garageLeftEnd + (normalZ * ex) / 2 - (0.11 * rearRise) / 6.05,
-    G + (normalX * ex) / 2 + 0.075,
-    garageRightEnd + (normalZ * ex) / 2 + (0.075 * rearRise) / 6.05,
+    garageLeft + (normalX * rearDepth) / 2 - 0.11,
+    garageLeftEnd + (normalZ * rearDepth) / 2 - (0.11 * rearRise) / 6.05,
+    G + (normalX * rearDepth) / 2 + 0.075,
+    garageRightEnd + (normalZ * rearDepth) / 2 + (0.075 * rearRise) / 6.05,
     [],
-    ex,
+    rearDepth,
   );
   // Slender guard beside the flight, with open sightlines through to the stair.
   for (let i = 0; i <= 10; i++)

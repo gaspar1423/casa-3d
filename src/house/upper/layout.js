@@ -1,5 +1,7 @@
 // Plan coordinates of Piso 0, in metres at the finished faces.
 // Coordinates in metres at the finished faces. Room areas are checked independently of labels.
+import { stairLeft, stairTop, rearDiagonal } from '../lower/layout.js';
+
 export const t = 0.15,
   L = -2.9,
   C = -3.05,
@@ -47,8 +49,6 @@ export const hallTop =
   ((hallStep - hallLeft) * hallReturnInner + (P - hallStep) * hallDoorInner - 10.58) / (P - hallLeft);
 export const suiteZ = 7.5,
   suiteBathZ = suiteZ + 3.65 / 3.05 + 0.15;
-export const closetLeftEnd = 10.0,
-  closetRightEnd = 2 * (suiteZ + 6.55 / 2.4) - closetLeftEnd;
 // The 0.80 m bath ends at a square wall return. The 1.45 m vanity bay
 // continues beyond it to the diagonal party wall. Dimensions use inner faces.
 export const tubWidth = 0.8,
@@ -77,6 +77,22 @@ export const bedLeftEnd = 11.58,
 export const m = 0.075,
   ex = 0.22;
 export const rearOffset = (ex / 2) * Math.sqrt(1 + bathSlope ** 2);
+// Piso 0 in Piso -1 coordinates: its stair landing sits over the flight below (see createHouse).
+export const toPiso1 = [(stairLeft - 3) / 2 - (P + S) / 2, stairTop - hallDoorInner];
+// The closet's rear wall stands on the Piso -1 rear wall below, so the facade is flush.
+// That makes the closet larger than the 6.55 m² drawn, and the suite with it.
+const [[ax, az], [bx, bz]] = rearDiagonal,
+  belowRear = (x) => az + ((x + toPiso1[0] - ax) * (bz - az)) / (bx - ax) - toPiso1[1];
+export const closetLeftEnd = belowRear(S - m),
+  closetRightEnd = belowRear(C + m),
+  closetArea = (C - S) * ((closetLeftEnd + closetRightEnd) / 2 - suiteZ),
+  suiteArea = 26.9 - 6.55 + closetArea;
+// Centre lines of the bath and suite bedroom rear walls, which Piso -1 continues below.
+export const bathRear = [
+  [vanityLeft - ex, vanityBack(vanityLeft - ex) + rearOffset],
+  [bathRight + t, vanityBack(bathRight + t) + rearOffset],
+];
+export const suiteRear = [bathRear[1], [-m, bedLeftEnd], [2.91, bedStepEnd]];
 // Common 2.10 m window head. Keep the hall window in its original horizontal position.
 export const hallWest = hallLeft - 0.1,
   hallEast = C,

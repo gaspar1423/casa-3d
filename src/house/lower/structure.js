@@ -10,8 +10,7 @@ import {
   hallEnd,
   entryZ,
   storeZ,
-  storeRightEnd,
-  storeLeftEnd,
+  rearDiagonal,
   stairLeft,
   stairTop,
   stairBottom,
@@ -20,6 +19,7 @@ import {
   ext,
   wcEnd,
 } from './layout.js';
+import { storeLeftEnd, storeRightEnd, storeArea, storeSideEnd, storeFarEnd, rearUnderSuite } from '../rear.js';
 
 /** Floors and walls of Piso -1. */
 export function buildStructure({
@@ -87,7 +87,7 @@ export function buildStructure({
       [5.25, storeRightEnd],
       [2.69, storeLeftEnd],
     ],
-    2.33,
+    storeArea,
     tile,
     4.02,
     storeZ + 0.44,
@@ -137,12 +137,13 @@ export function buildStructure({
   V(-0.075, hallEnd, recessZ);
   F(recessZ - 0.075, -1.65, 0);
   V(stairLeft - 0.11, entryZ - 0.11, stairRear + 0.05, [], ext);
-  wall([stairLeft - 0.2, stairRear + 0.09], [-1.725, leftRear + 0.1], [], ext);
+  wall(...rearDiagonal, [], ext);
   wall([-1.725, leftRear + 0.1], [0, rear + 0.1], [], ext);
   F(rear + 0.075, 0, 5.36);
-  V(2.615, storeZ, storeLeftEnd + 0.1);
-  wall([2.615, storeLeftEnd + 0.095], [5.36, storeRightEnd + 0.12], [], ext);
-  V(5.36, rear + 0.075, storeRightEnd + 0.11, [[0.145, 0.82, 'outer', -1]], ext);
+  V(2.615, storeZ, storeSideEnd);
+  // Under Piso 0's rear walls; the storage reaches back to them.
+  rearUnderSuite.slice(1).forEach((b, i) => wall(rearUnderSuite[i], b, [], ext));
+  V(5.36, rear + 0.075, storeFarEnd, [[0.145, 0.82, 'outer', -1]], ext);
   finishWallCaps();
   floorLight.bake();
 }

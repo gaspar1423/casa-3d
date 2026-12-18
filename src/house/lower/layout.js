@@ -13,10 +13,14 @@ export const stairLeft = -4.2,
   stairRight = -1.8,
   entryZ = -0.75,
   stairRear = 9.28;
-export const storeZ = rear + 0.15,
-  storeLeftEnd = storeZ + (2 * 2.33) / 2.56 - 1.25,
-  storeRightEnd = storeZ + 1.25;
+// The storage's rear wall continues Piso 0's suite wall (see ../rear.js).
+export const storeZ = rear + 0.15;
 export const stairTop = 1.55,
   stairBottom = stairTop + 5.5;
 export const part = 0.15,
   ext = 0.22;
+// Centre line of the diagonal rear wall behind the stair and hall.
+export const rearDiagonal = [
+  [stairLeft - 0.2, stairRear + 0.09],
+  [-1.725, leftRear + 0.1],
+];

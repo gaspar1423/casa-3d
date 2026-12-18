@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { pool, rect } from '../constants.js';
-import { storeRightEnd, stairLeft, stairTop } from './layout.js';
+import { stairLeft, stairTop } from './layout.js';
+import { storeRightEnd } from '../rear.js';
 
 /** Barbecue, planting, lawn and pool. */
 export function buildGarden({ box, wallMat, stone, dark, steel, cylinder, mat, scene, slab, pavers }) {
