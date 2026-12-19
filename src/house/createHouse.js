@@ -19,6 +19,7 @@ export function createHouse({
   powderRoomModel,
   laundryModel,
   hallModel,
+  gardenModel,
   loadTexture,
 }) {
   const root = new T.Scene(),
@@ -41,6 +42,7 @@ export function createHouse({
     powderRoomModel,
     laundryModel,
     hallModel,
+    gardenModel,
     loadTexture,
     furnishingMaterials: createFurnishingMaterials(),
     overheadMaterials: createOverheadMaterials(),

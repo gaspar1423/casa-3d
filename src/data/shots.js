@@ -11,6 +11,7 @@ export const shots = {
   stairs: ['Stair hall from the exterior door · Piso −1', 'lower', [-2.37, 1.42, -0.28], [-0.045, -0.115, 1], 60],
   laundry: ['Laundry · Piso −1', 'lower', [-0.54, 1.36, -0.16], [0.018, -0.13, -1], 66],
   office: ['Office from the doorway', 'lower', [4.62, 1.39, -0.18], [-0.61, -0.22, -1], 65],
-  pool: ['Pool from the barbecue', 'lower', [7.35, 1.65, 11.31], [0.25, -0.17, -1], 54],
+  // Just past the barbecue's side wall, which the photo shows in the corner.
+  pool: ['Pool from the barbecue', 'lower', [8.2, 1.6, 11.05], [0.3, -0.16, -1], 56],
   grill: ['Barbecue from the pool', 'lower', [9.92, 1.58, 1.02], [-0.08, -0.14, 1], 52],
 };

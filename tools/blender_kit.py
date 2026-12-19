@@ -233,12 +233,12 @@ def occluders(boxes):
     return [span("occluder", *b, "occluder", density=0.25, smooth=False) for b in boxes]
 
 
-def bake(exclude):
+def bake(exclude, samples=2048):
     addon_utils.enable("cycles", default_set=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 2048
+    scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = False
     scene.world.light_settings.distance = 0.6
     scene.render.bake.target = "VERTEX_COLORS"
